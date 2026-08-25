@@ -100,9 +100,9 @@ function AdventureDetails() {
       .then(r => {
         setAdvData(r.data);
         setLoading(false);
-        const resolvedTour = Array.isArray(r.data) ? r.data[0] : r.data;
-        if (resolvedTour) {
-          setInquiryData(f => ({ ...f, subject: `Enquiry about Adventure: ${resolvedadventure.title}` }));
+        const resolvedAdventure = Array.isArray(r.data) ? r.data[0] : r.data;
+        if (resolvedAdventure) {
+          setInquiryData(f => ({ ...f, subject: `Enquiry about Adventure: ${resolvedAdventure.title}` }));
         }
       })
       .catch(() => { setError('Could not load adventure details.'); setLoading(false); });
