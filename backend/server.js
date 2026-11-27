@@ -68,7 +68,7 @@ app.get('/api/tours', async (req, res) => {
         }
 
         // ── 2. Redis cache check ──────────────────────────────────────────
-        const cacheKey = `tours:${JSON.stringify(req.query)}`;
+        const cacheKey = `tours:v2:${JSON.stringify(req.query)}`;
         const cached   = await cacheGet(cacheKey);
         if (cached) {
             return res.status(200).json(JSON.parse(cached));
@@ -76,7 +76,7 @@ app.get('/api/tours', async (req, res) => {
 
         // ── 3. MongoDB query with projection (list-view fields only) ──────
         const allTours = await Tour.find(query)
-            .select('title destination location duration difficulty price localPrice cardImage experienceTheme subTheme travelStyle season')
+            .select('title description destination location duration difficulty price localPrice cardImage experienceTheme subTheme travelStyle season')
             .lean(); // lean() returns plain objects — faster than full Mongoose docs
 
         // ── 4. Optimise cardImage URLs via Cloudinary transforms ──────────

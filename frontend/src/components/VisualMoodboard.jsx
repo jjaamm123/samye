@@ -123,7 +123,9 @@ function MoodCard({ item, onRemove }) {
         </Link>
       </div>
       <button
+        type="button"
         onClick={() => onRemove(item.uid)}
+        aria-label={`Remove ${item.title} from trip`}
         title="Remove from trip"
         style={{
           position: 'absolute', top: '8px', right: '8px',
@@ -224,9 +226,9 @@ function VisualMoodboard({ selectedTours, totalTripDays, onRequestItinerary, onR
       }}>
         {!hasItems ? (
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '16px', opacity: 0.2 }}>🗺️</div>
+            <div style={{ fontSize: '3rem', marginBottom: '16px', opacity: 0.35 }}>🗺️</div>
             <p style={{
-              fontSize: '0.85rem', color: 'rgba(255,255,255,0.35)', lineHeight: 1.6,
+              fontSize: '0.85rem', color: 'rgba(255,255,255,0.68)', lineHeight: 1.6,
               fontFamily: "'Inter', sans-serif", margin: 0,
             }}>
               Add tours and adventures from the left to begin building your expedition.
@@ -266,7 +268,7 @@ function VisualMoodboard({ selectedTours, totalTripDays, onRequestItinerary, onR
 
             <p style={{
               margin: '12px 0 4px',
-              fontSize: '0.68rem', color: 'rgba(255,255,255,0.25)',
+              fontSize: '0.68rem', color: 'rgba(255,255,255,0.65)',
               fontFamily: "'Inter', sans-serif", textAlign: 'center', lineHeight: 1.5,
             }}>
               Hover to explore · ✕ to remove · Details opens in new tab
@@ -317,7 +319,7 @@ function VisualMoodboard({ selectedTours, totalTripDays, onRequestItinerary, onR
             </button>
             <p style={{
               margin: '9px 0 0', textAlign: 'center',
-              fontSize: '0.66rem', color: 'rgba(255,255,255,0.3)',
+              fontSize: '0.66rem', color: 'rgba(255,255,255,0.68)',
               fontFamily: "'Inter', sans-serif", lineHeight: 1.4,
             }}>
               Our experts respond within 24 hours.
@@ -326,7 +328,7 @@ function VisualMoodboard({ selectedTours, totalTripDays, onRequestItinerary, onR
         ) : (
           <p style={{
             margin: 0, textAlign: 'center',
-            fontSize: '0.76rem', color: 'rgba(255,255,255,0.25)',
+            fontSize: '0.76rem', color: 'rgba(255,255,255,0.65)',
             fontFamily: "'Inter', sans-serif",
           }}>
             Select packages to unlock your custom itinerary request.

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useContext } from 'react';
 import { CurrencyContext } from '../context/CurrencyContext';
+import PriceDisplay from './PriceDisplay';
 
 function AdventureCard({ adventure }) {
   const { formatPrice } = useContext(CurrencyContext);
@@ -17,19 +18,39 @@ function AdventureCard({ adventure }) {
     Extreme: '#9b1c1c'
   }[adventure.intensity] || '#9c826b';
 
+  const renderPrice = () => {
+    if (adventure.price && typeof adventure.price === 'object') {
+      return <PriceDisplay price={adventure.price} size="sm" />;
+    }
+    if (adventure.priceDisplayType === 'POR') return 'Price on Request';
+    if (adventure.priceDisplayType === 'Starting From') return `Starting from ${formatPrice(adventure.price)}`;
+    return formatPrice(adventure.price);
+  };
+
   return (
     <Link to={`/adventure/${adventure._id}`} className="relative block w-full h-[400px] sm:h-[450px] rounded-2xl overflow-hidden group shadow-md hover:shadow-2xl transition-all duration-500">
       
       {/* Base Image */}
       <img src={imageUrl} alt={adventure.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 z-0" loading="lazy" />
 
-      {/* Base State (Visible by default, fades out on hover) */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex flex-col justify-end p-6 transition-opacity duration-300 group-hover:opacity-0">
+      {/* Base State (Always readable on touch/mobile; fades out when hover details appear) */}
+      <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/95 via-black/35 to-transparent flex flex-col justify-end p-6 transition-opacity duration-300 group-hover:opacity-0">
+        <p className="text-[#eeddaa] text-xs uppercase tracking-[0.15em] mb-1 font-semibold">{adventure.sportType || adventure.location || 'Adventure'}</p>
         <h3 className="text-white font-serif text-2xl leading-snug drop-shadow-md">{adventure.title}</h3>
-        <p className="text-gray-200 text-sm font-medium mt-2">{adventure.duration}</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 mt-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-gray-200 text-xs font-medium whitespace-nowrap">{adventure.duration}</span>
+            {adventure.intensity && (
+              <span style={{ backgroundColor: intensityColor }} className="text-white px-2.5 py-0.5 rounded text-[11px] font-bold tracking-wide shrink-0">
+                {adventure.intensity}
+              </span>
+            )}
+          </div>
+          <span className="text-white text-sm font-bold whitespace-nowrap">{renderPrice()}</span>
+        </div>
       </div>
 
-      {/* Hover Overlay State (Hidden by default, fades in on hover) */}
+      {/* Hover Overlay State (Reveals full summary & action) */}
       <div className="absolute inset-0 z-20 bg-black/85 p-6 flex flex-col justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
         
         <p className="text-[#eeddaa] text-xs uppercase tracking-[0.15em] mb-2 font-semibold">{adventure.sportType || adventure.location || 'Adventure'}</p>
@@ -42,7 +63,7 @@ function AdventureCard({ adventure }) {
               {adventure.intensity}
             </span>
             <span className="text-white font-bold">
-              {adventure.priceDisplayType === 'POR' ? 'Price on Request' : (adventure.priceDisplayType === 'Starting From' ? `Starting from ${formatPrice(adventure.price)}` : formatPrice(adventure.price))}
+              {renderPrice()}
             </span>
           </div>
           

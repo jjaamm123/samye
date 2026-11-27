@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER;
 
   return (
     <footer className="site-footer">
@@ -30,18 +31,27 @@ export default function Footer() {
         {/* ── Contact Info ── */}
         <div className="footer-contact">
           <h4>Get in Touch</h4>
-          <p>📧 info@samyetravels.com</p>
-          <p>📞 +977 98XXXXXXXX</p>
-          <p>📍 Thamel, Kathmandu, Nepal</p>
+          <p>namaste@samyetravels.com</p>
+          <p>+977 1-4412345</p>
+          <p>Thamel Marg, Kathmandu 44600, Nepal</p>
           <p style={{ marginTop: '16px', fontSize: '0.85rem' }}>
-            <a
-              href="https://wa.me/9779800000000"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: '#d4af37', textDecoration: 'none' }}
-            >
-              💬 WhatsApp Us
-            </a>
+            {whatsappNumber ? (
+              <a
+                href={`https://wa.me/${whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: '#d4af37', textDecoration: 'none' }}
+              >
+                WhatsApp Us
+              </a>
+            ) : (
+              <Link
+                to="/contact"
+                style={{ color: '#d4af37', textDecoration: 'none' }}
+              >
+                Plan Your Trip →
+              </Link>
+            )}
           </p>
         </div>
 
@@ -49,7 +59,7 @@ export default function Footer() {
 
       {/* ── Bottom Bar ── */}
       <div className="footer-bottom">
-        © {currentYear} Samye Travels. All rights reserved.&nbsp;|&nbsp;Crafted with ♥ in Nepal
+        © {currentYear} Samye Travels. All rights reserved.&nbsp;|&nbsp;Crafted in Nepal
       </div>
     </footer>
   );

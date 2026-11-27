@@ -8,13 +8,13 @@ import 'swiper/css/pagination';
 import 'swiper/css/navigation';
 import {
   MapPin, Calendar, Compass, Clock, Map, Tag, Navigation as Nav,
-  Shield, Plane, Leaf, ArrowRight, Sparkles, X, Bot, Send,
-  Star, Mountain, Users, Award, Globe
+  Shield, Plane, Leaf, ArrowRight, Sparkles, X, Send,
+  Star, Mountain
 } from 'lucide-react';
 import '../App.css';
 import Navbar from '../components/Navbar';
 
-// â”€â”€ ANIMATION VARIANTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── ANIMATION VARIANTS ──────────────────────────────────────────────────────
 const fadeUp = {
   hidden:  { opacity: 0, y: 28 },
   visible: (i = 0) => ({
@@ -36,8 +36,7 @@ const cardVariant = {
   }
 };
 
-// â”€â”€ STATIC DATA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-// ——— STATIC DATA ————————————————————————————————————————————————————————
+// ── STATIC DATA ─────────────────────────────────────────────────────────────
 const STATS = [
   { number: '500+',  label: 'Expeditions Completed' },
   { number: '15+',   label: 'Years of Expertise' },
@@ -63,13 +62,6 @@ const REVIEWS = [
     stars: 5,
   },
   {
-    text: 'We did the custom trip builder online and honestly expected it to be a gimmick - it wasn\'t. The discount calculator saved us nearly 18% on a group of 9.',
-    author: 'The Henderson Family',
-    trip: 'Everest Base Camp + Chitwan',
-    initial: 'H',
-    stars: 5,
-  },
-  {
     text: 'Paragliding over Pokhara was the highlight of my Nepal trip. The safety briefing was thorough and the instructor was a true professional. Highly recommend.',
     author: 'Marco R.',
     trip: 'Pokhara Adventure Sports',
@@ -92,7 +84,7 @@ const REVIEWS = [
   },
 ];
 
-// â”€â”€ HELPERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── HELPERS ─────────────────────────────────────────────────────────────────
 function AnimatedSection({ children, className, style }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
@@ -120,77 +112,72 @@ function StarRow({ count = 5 }) {
   );
 }
 
-// â”€â”€ COMPONENT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── COMPONENT ───────────────────────────────────────────────────────────────
 export default function Home() {
-  const [scrolled, setScrolled]       = useState(false);
-  const navigate                       = useNavigate();
+  const navigate = useNavigate();
 
-  // â”€â”€ AI CONCIERGE STATE (unchanged logic) â”€â”€
-  const [isAIModalOpen, setIsAIModalOpen] = useState(false);
-  const [userPrompt, setUserPrompt]       = useState('');
-  const [isThinking, setIsThinking]       = useState(false);
-  const [aiResult, setAiResult]           = useState(null);
+  // ── JOURNEY MATCHER STATE ──
+  const [isConciergeOpen, setIsConciergeOpen] = useState(false);
+  const [userPrompt, setUserPrompt]           = useState('');
+  const [matchResult, setMatchResult]         = useState(null);
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // â”€â”€ MOCK AI LOGIC (unchanged) â”€â”€
-  const handleAICuration = (e) => {
-    e.preventDefault();
-    if (!userPrompt.trim()) return;
-    setIsThinking(true);
-    setAiResult(null);
-
-    setTimeout(() => {
-      const p = userPrompt.toLowerCase();
-      let match = {
-        title: 'Bespoke Custom Journey',
-        rationale: "Based on your specific needs, the best approach is to build a custom itinerary from scratch. I'll forward your preferences to our trip builder.",
-        link: '/custom-tour',
-        cta: 'Open Trip Builder',
-      };
-      if (p.includes('rafting') || p.includes('extreme') || p.includes('adrenaline')) {
-        match = {
-          title: 'Himalayan Adventure Sports',
-          rationale: "You're looking for high-octane thrills. I've matched you with our Adventure Sports catalog â€” white-water rafting and paragliding fit perfectly.",
-          link: '/packages',
-          cta: 'View Adventure Expeditions',
-        };
-      } else if (p.includes('relax') || p.includes('culture') || p.includes('temple')) {
-        match = {
-          title: 'Cultural Heritage Circuits',
-          rationale: "You mentioned a relaxed pace with cultural focus. I've curated our guided temple circuits and sacred monastery stays.",
-          link: '/packages',
-          cta: 'View Cultural Tours',
-        };
-      } else if (p.includes('everest') || p.includes('annapurna') || p.includes('trek')) {
-        match = {
-          title: 'High-Altitude Treks',
-          rationale: "You're looking for the classic Himalayan experience. I've filtered our catalog to highlight signature base camp treks.",
-          link: '/packages',
-          cta: 'View Trekking Packages',
-        };
-      }
-      setAiResult(match);
-      setIsThinking(false);
-    }, 2500);
+  const closeConciergeModal = () => {
+    setIsConciergeOpen(false);
+    setTimeout(() => { setUserPrompt(''); setMatchResult(null); }, 200);
   };
 
-  const closeAIModal = () => {
-    setIsAIModalOpen(false);
-    setTimeout(() => { setUserPrompt(''); setAiResult(null); setIsThinking(false); }, 300);
+  useEffect(() => {
+    if (!isConciergeOpen) return;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') closeConciergeModal();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isConciergeOpen]);
+
+  const handleConciergeMatch = (e) => {
+    e.preventDefault();
+    if (!userPrompt.trim()) return;
+
+    const p = userPrompt.toLowerCase();
+    let match = {
+      title: 'Bespoke Custom Journey',
+      rationale: "Based on your preferences, building a custom itinerary from scratch is the best fit. Use our trip builder to combine tours and activities.",
+      link: '/custom-tour',
+      cta: 'Open Trip Builder',
+    };
+    if (p.includes('rafting') || p.includes('extreme') || p.includes('adrenaline') || p.includes('paragliding') || p.includes('bungee')) {
+      match = {
+        title: 'Himalayan Adventure Sports',
+        rationale: "You're looking for high-octane thrills — white-water rafting, paragliding, and climbing expeditions in our Adventure Sports collection fit best.",
+        link: '/packages?category=adventures',
+        cta: 'View Adventure Expeditions',
+      };
+    } else if (p.includes('relax') || p.includes('culture') || p.includes('temple') || p.includes('monastery')) {
+      match = {
+        title: 'Cultural Heritage Circuits',
+        rationale: "You're leaning toward a cultural focus — explore our guided temple circuits, heritage tours, and sacred monastery stays.",
+        link: '/packages?experienceTheme=Culture%20%26%20Lifestyle',
+        cta: 'View Cultural Tours',
+      };
+    } else if (p.includes('everest') || p.includes('annapurna') || p.includes('trek') || p.includes('hik')) {
+      match = {
+        title: 'High-Altitude Treks',
+        rationale: "You're looking for a classic Himalayan trail — we've filtered our catalog to walking and hiking expeditions.",
+        link: '/packages?subTheme=Walking%20and%20Hiking%20Vacations',
+        cta: 'View Trekking Packages',
+      };
+    }
+    setMatchResult(match);
   };
 
   return (
     <div className="app-wrapper">
 
-      {/* â”€â”€ NAVBAR â”€â”€ */}
+      {/* ── NAVBAR ── */}
       <Navbar />
 
-      {/* â”€â”€ HERO â”€â”€ */}
+      {/* ── HERO ── */}
       <section className="hero-section" id="home">
         <div className="hero-overlay" />
         <motion.div
@@ -224,16 +211,15 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-           STATS CAROUSEL  (Swiper auto-play, 4 slides visible)
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      {/* ══════════════════════════════════════════════════════
+           STATS STRIP  (Responsive Swiper, static on desktop)
+         ══════════════════════════════════════════════════════ */}
       <section className="stats-carousel-section">
         <Swiper
-          modules={[Autoplay, Pagination, A11y]}
+          modules={[Pagination, A11y]}
           slidesPerView={2}
           spaceBetween={0}
-          loop
-          autoplay={{ delay: 2800, disableOnInteraction: false, pauseOnMouseEnter: true }}
+          watchOverflow
           pagination={{ clickable: true }}
           breakpoints={{
             600:  { slidesPerView: 3 },
@@ -253,7 +239,7 @@ export default function Home() {
         </Swiper>
       </section>
 
-      {/* â”€â”€ AI CONCIERGE BANNER â”€â”€ */}
+      {/* ── JOURNEY MATCHER BANNER ── */}
       <motion.div
         style={{
           backgroundColor: '#0f172a', padding: '36px 20px',
@@ -265,15 +251,15 @@ export default function Home() {
         transition={{ duration: 0.7 }}
       >
         <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
-          <Bot size={32} color="#d4af37" />
+          <Compass size={32} color="#d4af37" />
           <h2 style={{ margin: 0, fontSize: '1.75rem', fontWeight: '600', fontFamily: "'Playfair Display', serif", letterSpacing: '-0.5px' }}>
             Tell us your dream journey.
           </h2>
           <p style={{ color: '#94a3b8', margin: 0, fontSize: '1.05rem', maxWidth: '500px', lineHeight: 1.6 }}>
-            Skip the browsing. Describe your ideal timeline, pace, and companions - our AI Concierge will curate the perfect package instantly.
+            Skip the browsing. Describe your ideal pace, style, or destination — our Journey Matcher will point you straight to the right packages.
           </p>
           <button
-            onClick={() => setIsAIModalOpen(true)}
+            onClick={() => setIsConciergeOpen(true)}
             className="btn-sweep"
             style={{
               marginTop: '8px', padding: '13px 30px',
@@ -283,12 +269,12 @@ export default function Home() {
               fontFamily: "'Inter', sans-serif",
             }}
           >
-            <Sparkles size={17} style={{ flexShrink: 0 }} /> Ask AI Concierge
+            <Sparkles size={17} style={{ flexShrink: 0 }} /> Match My Journey
           </button>
         </div>
       </motion.div>
 
-      {/* â”€â”€ PACKAGE CARDS (staggered scroll-reveal) â”€â”€ */}
+      {/* ── PACKAGE CARDS (staggered scroll-reveal) ── */}
       <div className="journey-selector-section" style={{ backgroundColor: '#f8fafc' }}>
         <motion.div
           className="section-header"
@@ -340,7 +326,7 @@ export default function Home() {
           {/* CARD 2 */}
           <motion.div variants={cardVariant}>
             <Link
-              to="/packages"
+              to="/packages?category=adventures"
               className="journey-card"
               style={{ borderRadius: '10px', overflow: 'hidden', display: 'block', textDecoration: 'none' }}
             >
@@ -376,14 +362,14 @@ export default function Home() {
                 <span className="journey-card-eyebrow">Bespoke</span>
                 <h3 className="journey-card-title">Tailored Itineraries</h3>
                 <p className="journey-card-desc">
-                  Combine tours and adventure sports into a personalized itinerary with instant feasibility reporting and live discount stacking.
+                  Combine tours and adventure sports into a personalized itinerary blueprint with transit planning and custom expert proposals.
                 </p>
                 <div className="journey-card-cta">
                   Start Builder <ArrowRight size={15} className="journey-card-arrow" />
                 </div>
                 <div className="journey-card-meta">
                   <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><Map size={13} /> Fully Customisable</span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><Tag size={13} /> Dynamic Pricing</span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><Tag size={13} /> Custom Proposal</span>
                 </div>
               </div>
             </Link>
@@ -391,7 +377,7 @@ export default function Home() {
         </motion.div>
       </div>
 
-      {/* â”€â”€ WHY US STRIP â”€â”€ */}
+      {/* ── WHY US STRIP ── */}
       <AnimatedSection
         style={{ backgroundColor: '#ffffff', borderTop: '1px solid #e2e8f0' }}
         className="why-us-strip"
@@ -400,7 +386,7 @@ export default function Home() {
           {[
             { icon: <Nav size={26} strokeWidth={1.5} />,    title: 'Expert Local Guides',       desc: 'Every guide is a mountain native with 10+ years on the trail.' },
             { icon: <Shield size={26} strokeWidth={1.5} />, title: 'Certified Safety',          desc: 'Strict evacuation protocols and certified safety equipment on all trips.' },
-            { icon: <Plane size={26} strokeWidth={1.5} />,  title: 'End-to-End Logistics',      desc: 'Permits, domestic transport, and premium accommodation â€” all handled.' },
+            { icon: <Plane size={26} strokeWidth={1.5} />,  title: 'End-to-End Logistics',      desc: 'Permits, domestic transport, and premium accommodation — all handled.' },
             { icon: <Leaf size={26} strokeWidth={1.5} />,   title: 'Sustainable Travel',        desc: 'Leave-no-trace ethics supporting local Himalayan economies.' },
           ].map((item, i) => (
             <motion.div key={i} className="why-us-item" variants={fadeUp} custom={i}>
@@ -414,9 +400,9 @@ export default function Home() {
         </div>
       </AnimatedSection>
 
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      {/* ══════════════════════════════════════════════════════
            TESTIMONIALS CAROUSEL  (3 cards, auto-play, draggable)
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+         ══════════════════════════════════════════════════════ */}
       <section className="reviews-section">
         <motion.div
           className="reviews-section-header"
@@ -464,16 +450,15 @@ export default function Home() {
         </Swiper>
       </section>
 
-      {/* â”€â”€ FOOTER â”€â”€ */}
-
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-           AI CONCIERGE MODAL  (logic unchanged)
-         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
-      {isAIModalOpen && (
+      {/* ══════════════════════════════════════════════════════
+           JOURNEY MATCHER MODAL
+         ══════════════════════════════════════════════════════ */}
+      {isConciergeOpen && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          onClick={(e) => { if (e.target === e.currentTarget) closeConciergeModal(); }}
           style={{
             position: 'fixed', inset: 0,
             backgroundColor: 'rgba(15,23,42,0.82)',
@@ -483,6 +468,9 @@ export default function Home() {
           }}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="concierge-modal-title"
             initial={{ scale: 0.9, opacity: 0, y: 24 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             transition={{ type: 'spring', damping: 20, stiffness: 300 }}
@@ -494,11 +482,13 @@ export default function Home() {
           >
             {/* Header */}
             <div style={{ padding: '20px 24px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#0f172a', fontWeight: '600', fontSize: '1.05rem', fontFamily: "'Inter', sans-serif" }}>
-                <Bot size={22} color="#1a5c9e" /> AI Concierge
+              <div id="concierge-modal-title" style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#0f172a', fontWeight: '600', fontSize: '1.05rem', fontFamily: "'Inter', sans-serif" }}>
+                <Compass size={22} color="#1a5c9e" /> Journey Matcher
               </div>
               <button
-                onClick={closeAIModal}
+                type="button"
+                aria-label="Close modal"
+                onClick={closeConciergeModal}
                 style={{ background: 'none', border: 'none', color: '#64748b', transition: 'color 0.2s', padding: '4px' }}
                 onMouseOver={e => e.currentTarget.style.color = '#0f172a'}
                 onMouseOut={e  => e.currentTarget.style.color = '#64748b'}
@@ -510,18 +500,18 @@ export default function Home() {
             {/* Body */}
             <div style={{ padding: '32px 24px', minHeight: '320px', display: 'flex', flexDirection: 'column' }}>
 
-              {!aiResult && !isThinking && (
-                <form onSubmit={handleAICuration} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+              {!matchResult && (
+                <form onSubmit={handleConciergeMatch} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
                   <h3 style={{ margin: '0 0 10px', fontSize: '1.35rem', color: '#0f172a', fontFamily: "'Playfair Display', serif" }}>
                     Describe your ideal trip
                   </h3>
                   <p style={{ color: '#64748b', marginBottom: '22px', lineHeight: 1.6, fontSize: '0.95rem' }}>
-                    Mention your group size, preferred pace, dates, or specific destinations like Everest or Pokhara.
+                    Mention whether you prefer trekking (Everest, Annapurna), cultural temples, or adventure sports like rafting and paragliding.
                   </p>
                   <textarea
                     value={userPrompt}
                     onChange={e => setUserPrompt(e.target.value)}
-                    placeholder="e.g., I have 10 days in November. Traveling with my wife, want culture + light trekking, nothing extremeâ€¦"
+                    placeholder="e.g., I have 10 days in November. Traveling with my wife, want culture + light trekking, nothing extreme…"
                     style={{
                       flex: 1, minHeight: '150px', padding: '14px 16px',
                       borderRadius: '10px', border: '1.5px solid #e2e8f0',
@@ -548,57 +538,49 @@ export default function Home() {
                         transition: 'background 0.2s',
                       }}
                     >
-                      Curate My Journey <Send size={16} />
+                      Find My Match <Send size={16} />
                     </button>
                   </div>
                 </form>
               )}
 
-              {isThinking && (
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, padding: '48px 0' }}>
-                  <Sparkles size={44} color="#1a5c9e" style={{ animation: 'pulseSpin 1.6s infinite ease-in-out' }} />
-                  <h3 style={{ marginTop: '22px', color: '#0f172a', fontSize: '1.2rem', fontFamily: "'Playfair Display', serif" }}>
-                    Curating your perfect itinerary...
-                  </h3>
-                  <p style={{ color: '#64748b', fontSize: '0.9rem' }}>Analysing database for best match</p>
-                </div>
-              )}
-
-              {aiResult && !isThinking && (
-                <div style={{ display: 'flex', flexDirection: 'column', flex: 1, animation: 'fadeInUp 0.45s ease-out' }}>
+              {matchResult && (
+                <div style={{ display: 'flex', flexDirection: 'column', flex: 1, animation: 'fadeInUp 0.35s ease-out' }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', marginBottom: '20px' }}>
                     <div style={{ background: '#e0f2fe', padding: '12px', borderRadius: '10px', flexShrink: 0 }}>
                       <Sparkles size={22} color="#0284c7" />
                     </div>
                     <div>
-                      <span style={{ textTransform: 'uppercase', fontSize: '0.7rem', fontWeight: '700', letterSpacing: '1px', color: '#94a3b8', fontFamily: "'Inter', sans-serif" }}>
-                        AI Recommendation
+                      <span style={{ textTransform: 'uppercase', fontSize: '0.7rem', fontWeight: '700', letterSpacing: '1px', color: '#64748b', fontFamily: "'Inter', sans-serif" }}>
+                        Recommended Collection
                       </span>
                       <h3 style={{ margin: '4px 0 0', fontSize: '1.4rem', color: '#0f172a', fontFamily: "'Playfair Display', serif" }}>
-                        {aiResult.title}
+                        {matchResult.title}
                       </h3>
                     </div>
                   </div>
                   <div style={{ background: '#f8fafc', padding: '18px', borderRadius: '10px', border: '1px solid #e2e8f0', marginBottom: '28px' }}>
                     <p style={{ margin: 0, color: '#334155', lineHeight: 1.65, fontSize: '0.97rem', fontStyle: 'italic' }}>
-                      "{aiResult.rationale}"
+                      "{matchResult.rationale}"
                     </p>
                   </div>
                   <div style={{ marginTop: 'auto', display: 'flex', gap: '10px' }}>
                     <button
-                      onClick={() => { setAiResult(null); setUserPrompt(''); }}
+                      type="button"
+                      onClick={() => { setMatchResult(null); setUserPrompt(''); }}
                       style={{ padding: '13px 20px', backgroundColor: 'transparent', color: '#64748b', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: '600', flex: 1, fontFamily: "'Inter', sans-serif", transition: 'all 0.2s' }}
                       onMouseOver={e => { e.currentTarget.style.background = '#f8fafc'; e.currentTarget.style.color = '#0f172a'; }}
                       onMouseOut={e  => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#64748b'; }}
                     >
-                      Try Another Prompt
+                      Try Another Search
                     </button>
                     <button
-                      onClick={() => { closeAIModal(); navigate(aiResult.link); }}
+                      type="button"
+                      onClick={() => { closeConciergeModal(); navigate(matchResult.link); }}
                       className="btn-sweep"
                       style={{ padding: '13px 20px', backgroundColor: '#1a5c9e', color: 'white', border: 'none', borderRadius: '8px', fontSize: '0.9rem', fontWeight: '600', flex: 2, gap: '8px', fontFamily: "'Inter', sans-serif" }}
                     >
-                      {aiResult.cta} <ArrowRight size={16} />
+                      {matchResult.cta} <ArrowRight size={16} />
                     </button>
                   </div>
                 </div>
@@ -610,11 +592,6 @@ export default function Home() {
 
       {/* Inline keyframes */}
       <style>{`
-        @keyframes pulseSpin {
-          0%   { transform: scale(0.9) rotate(0deg);   opacity: 0.5; }
-          50%  { transform: scale(1.1) rotate(180deg); opacity: 1;   }
-          100% { transform: scale(0.9) rotate(360deg); opacity: 0.5; }
-        }
         @keyframes fadeInUp {
           from { opacity: 0; transform: translateY(12px); }
           to   { opacity: 1; transform: translateY(0); }

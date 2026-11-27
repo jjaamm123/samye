@@ -41,3 +41,7 @@ yarn-error.log*
 .parcel-cache/
 resetAdmin.js
 backend/resetAdmin.js
+
+# ─── AI Agent Tooling & Skills ────────────────────────────────────────────────
+.agents/
+skills-lock.json

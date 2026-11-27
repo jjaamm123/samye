@@ -1,6 +1,5 @@
 import Navbar from '../components/Navbar';
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
 import axios from 'axios';
 import '../App.css';
 
@@ -10,7 +9,6 @@ const MONTHS = [
 ];
 
 function Contact() {
-  const [scrolled, setScrolled] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null); 
 
   const [formData, setFormData] = useState({
@@ -22,12 +20,6 @@ function Contact() {
     groupSize:   '2',
     budgetRange: 'Standard',
   });
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   const handleChange = e =>
     setFormData(f => ({ ...f, [e.target.name]: e.target.value }));
@@ -88,7 +80,7 @@ function Contact() {
             <div className="contact-info-divider"></div>
             <div className="contact-info-block">
               <span className="contact-info-label">Office Hours</span>
-              <p className="contact-info-value">Sunday â€“ Friday<br />9:00 AM â€“ 6:00 PM NST</p>
+              <p className="contact-info-value">Sunday – Friday<br />9:00 AM – 6:00 PM NST</p>
             </div>
           </div>
 
@@ -97,12 +89,12 @@ function Contact() {
 
             {submitStatus === 'success' && (
               <div className="admin-alert success" style={{ marginBottom: '20px' }}>
-                âœ“ Message sent! We'll get back to you within 24 hours.
+                ✓ Message sent! We'll get back to you within 24 hours.
               </div>
             )}
             {submitStatus === 'error' && (
               <div className="admin-alert error" style={{ marginBottom: '20px' }}>
-                âœ— Something went wrong. Please try again or email us directly.
+                ✕ Something went wrong. Please try again or email us directly.
               </div>
             )}
 
@@ -183,7 +175,6 @@ function Contact() {
 
         </div>
       </div>
-
 
     </div>
   );

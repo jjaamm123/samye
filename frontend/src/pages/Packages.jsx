@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { motion } from 'framer-motion';
 import { Search, Map, Activity, AlertCircle, Filter } from 'lucide-react';
@@ -21,26 +21,37 @@ function Packages() {
   const [errorTours, setErrorTours] = useState(null);
   const [errorAdv, setErrorAdv] = useState(null);
 
-  const [activeCategory, setActiveCategory] = useState('tours');
+  const activeCategory = searchParams.get('category') === 'adventures' ? 'adventures' : 'tours';
   const [search, setSearch] = useState('');
   
   // Adventures still use simple state filters as taxonomy wasn't overhauled for them
   const [adventureFilter, setAdventureFilter] = useState('All');
 
-  useEffect(() => {
-    const queryStr = searchParams.toString();
-    const endpoint = queryStr ? `/api/tours?${queryStr}` : `/api/tours`;
+  const tourFilterParams = new URLSearchParams(searchParams);
+  tourFilterParams.delete('category');
+  const tourQueryStr = tourFilterParams.toString();
 
-    setLoadingTours(true);
+  useEffect(() => {
+    const endpoint = tourQueryStr ? `/api/tours?${tourQueryStr}` : `/api/tours`;
+    let cancelled = false;
+
     axios.get(`${import.meta.env.VITE_API_URL}${endpoint}`)
       .then(r => {
+        if (cancelled) return;
         const data = r.data;
         const arr = Array.isArray(data) ? data : Array.isArray(data?.tours) ? data.tours : Array.isArray(data?.data) ? data.data : [];
         setTours(arr);
+        setErrorTours(null);
       })
-      .catch(() => setErrorTours('Could not load tour packages.'))
-      .finally(() => setLoadingTours(false));
-  }, [searchParams]);
+      .catch(() => {
+        if (!cancelled) setErrorTours('Could not load tour packages.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingTours(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [tourQueryStr]);
 
   useEffect(() => {
     axios.get(`${import.meta.env.VITE_API_URL}/api/adventures`)
@@ -54,11 +65,18 @@ function Packages() {
   }, []);
 
   const handleCategorySwitch = (cat) => {
-    setActiveCategory(cat);
     setSearch('');
+    const newParams = new URLSearchParams(searchParams);
+    if (cat === 'adventures') {
+      newParams.set('category', 'adventures');
+    } else {
+      newParams.delete('category');
+    }
+    setSearchParams(newParams);
   };
 
   const updateFilter = (key, value) => {
+    setLoadingTours(true);
     const newParams = new URLSearchParams(searchParams);
     if (value) {
       newParams.set(key, value);
@@ -69,7 +87,12 @@ function Packages() {
   };
 
   const clearFilters = () => {
-    setSearchParams(new URLSearchParams());
+    if (tourQueryStr) setLoadingTours(true);
+    const newParams = new URLSearchParams();
+    if (activeCategory === 'adventures') {
+      newParams.set('category', 'adventures');
+    }
+    setSearchParams(newParams);
     setSearch('');
     setAdventureFilter('All');
   };
@@ -132,18 +155,18 @@ function Packages() {
               onClick={() => handleCategorySwitch('tours')}
               style={{ 
                 display: 'flex', alignItems: 'center', gap: '8px', 
-                color: isTours ? '#0f172a' : '#94a3b8',
+                color: isTours ? '#0f172a' : '#64748b',
                 zIndex: 2, fontWeight: '600', transition: 'color 0.2s' 
               }}
             >
-              <Map size={18} /> Tours & Treks
+              <Map size={18} /> Tours &amp; Treks
             </button>
             <button
               className={`packages-toggle-btn ${!isTours ? 'active' : ''}`}
               onClick={() => handleCategorySwitch('adventures')}
               style={{ 
                 display: 'flex', alignItems: 'center', gap: '8px', 
-                color: !isTours ? '#0f172a' : '#94a3b8',
+                color: !isTours ? '#0f172a' : '#64748b',
                 zIndex: 2, fontWeight: '600', transition: 'color 0.2s' 
               }}
             >
@@ -171,6 +194,7 @@ function Packages() {
           <Search size={18} color="#94a3b8" className="absolute left-4 top-1/2 transform -translate-y-1/2" />
           <input
             type="text"
+            aria-label={isTours ? 'Search tours by destination or title' : 'Search adventure activities'}
             className="packages-search w-full pl-11 pr-4 py-2 border border-slate-200 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder={isTours ? 'Search destinations or titles...' : 'Search activities...'}
             value={search}
@@ -190,7 +214,7 @@ function Packages() {
         
         {!loading && (
           <span className="packages-result-count text-slate-500 font-medium md:ml-auto w-full md:w-auto text-center md:text-right">
-            {count} {isTours ? 'itinerary' : 'activity'}{count !== 1 ? 'ies' : ''} found
+            {count} {isTours ? (count === 1 ? 'itinerary' : 'itineraries') : (count === 1 ? 'activity' : 'activities')} found
           </span>
         )}
       </div>
@@ -198,74 +222,111 @@ function Packages() {
       <div className="max-w-7xl mx-auto my-10 px-4 md:px-8 w-full">
         {/* FACETED TOUR FILTERS */}
         {isTours && (
-          <div className="flex flex-col md:flex-row gap-4 mb-8 bg-white border border-slate-200 rounded-lg p-4 md:p-6 items-start md:items-center w-full shadow-sm">
-            <div className="flex items-center gap-2 md:mr-4 w-full md:w-auto justify-between md:justify-start">
-              <div className="flex items-center gap-2">
-                <Filter size={18} color="#0f172a" />
-                <h3 className="m-0 text-lg text-slate-900 font-semibold">Filters</h3>
+          <div className="mb-8 space-y-3">
+            <div className="flex flex-col md:flex-row gap-4 bg-white border border-slate-200 rounded-lg p-4 md:p-6 items-start md:items-center w-full shadow-sm">
+              <div className="flex items-center gap-2 md:mr-4 w-full md:w-auto justify-between md:justify-start">
+                <div className="flex items-center gap-2">
+                  <Filter size={18} color="#0f172a" />
+                  <h3 className="m-0 text-lg text-slate-900 font-semibold">Filters</h3>
+                </div>
+                {tourQueryStr !== '' && (
+                  <button onClick={clearFilters} className="text-red-500 text-sm cursor-pointer hover:underline">Clear All</button>
+                )}
               </div>
-              {(searchParams.toString() !== '') && (
-                <button onClick={clearFilters} className="text-red-500 text-sm cursor-pointer hover:underline">Clear All</button>
-              )}
+
+              <div className="w-full md:w-auto flex-1">
+                <select 
+                  aria-label="Filter by destination"
+                  value={searchParams.get('destination') || ''} 
+                  onChange={e => updateFilter('destination', e.target.value)}
+                  className="w-full p-2.5 rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">All Destinations</option>
+                  <option value="Nepal">Nepal</option>
+                  <option value="Tibet">Tibet</option>
+                  <option value="India">India</option>
+                </select>
+              </div>
+
+              <div className="w-full md:w-auto flex-1">
+                <select 
+                  aria-label="Filter by experience theme"
+                  value={searchParams.get('experienceTheme') || ''} 
+                  onChange={e => updateFilter('experienceTheme', e.target.value)}
+                  className="w-full p-2.5 rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">All Themes</option>
+                  <option value="Adventure & Active">Adventure &amp; Active</option>
+                  <option value="Nature & Discovery">Nature &amp; Discovery</option>
+                  <option value="Culture & Lifestyle">Culture &amp; Lifestyle</option>
+                  <option value="Leisure & Scenic">Leisure &amp; Scenic</option>
+                </select>
+              </div>
+
+              <div className="w-full md:w-auto flex-1">
+                <select 
+                  aria-label="Filter by travel style"
+                  value={searchParams.get('travelStyle') || ''} 
+                  onChange={e => updateFilter('travelStyle', e.target.value)}
+                  className="w-full p-2.5 rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">All Styles</option>
+                  <option value="Family">Family</option>
+                  <option value="Group">Group</option>
+                  <option value="Solo">Solo</option>
+                  <option value="Couples">Couples</option>
+                  <option value="Honeymoon">Honeymoon</option>
+                  <option value="Anniversary">Anniversary</option>
+                  <option value="Tailor-Made">Tailor-Made</option>
+                </select>
+              </div>
+
+              <div className="w-full md:w-auto flex-1">
+                <select 
+                  aria-label="Filter by season"
+                  value={searchParams.get('season') || ''} 
+                  onChange={e => updateFilter('season', e.target.value)}
+                  className="w-full p-2.5 rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">All Seasons</option>
+                  <option value="Spring">Spring</option>
+                  <option value="Summer">Summer</option>
+                  <option value="Fall">Fall</option>
+                  <option value="Winter">Winter</option>
+                </select>
+              </div>
             </div>
 
-            <div className="w-full md:w-auto flex-1">
-              <select 
-                value={searchParams.get('destination') || ''} 
-                onChange={e => updateFilter('destination', e.target.value)}
-                className="w-full p-2.5 rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">All Destinations</option>
-                <option value="Nepal">Nepal</option>
-                <option value="Tibet">Tibet</option>
-                <option value="India">India</option>
-              </select>
-            </div>
-
-            <div className="w-full md:w-auto flex-1">
-              <select 
-                value={searchParams.get('experienceTheme') || ''} 
-                onChange={e => updateFilter('experienceTheme', e.target.value)}
-                className="w-full p-2.5 rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">All Themes</option>
-                <option value="Adventure & Active">Adventure & Active</option>
-                <option value="Nature & Discovery">Nature & Discovery</option>
-                <option value="Culture & Lifestyle">Culture & Lifestyle</option>
-                <option value="Leisure & Scenic">Leisure & Scenic</option>
-              </select>
-            </div>
-
-            <div className="w-full md:w-auto flex-1">
-              <select 
-                value={searchParams.get('travelStyle') || ''} 
-                onChange={e => updateFilter('travelStyle', e.target.value)}
-                className="w-full p-2.5 rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">All Styles</option>
-                <option value="Family">Family</option>
-                <option value="Group">Group</option>
-                <option value="Solo">Solo</option>
-                <option value="Couples">Couples</option>
-                <option value="Honeymoon">Honeymoon</option>
-                <option value="Anniversary">Anniversary</option>
-                <option value="Tailor-Made">Tailor-Made</option>
-              </select>
-            </div>
-
-            <div className="w-full md:w-auto flex-1">
-              <select 
-                value={searchParams.get('season') || ''} 
-                onChange={e => updateFilter('season', e.target.value)}
-                className="w-full p-2.5 rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">All Seasons</option>
-                <option value="Spring">Spring</option>
-                <option value="Summer">Summer</option>
-                <option value="Fall">Fall</option>
-                <option value="Winter">Winter</option>
-              </select>
-            </div>
+            {(searchParams.get('subTheme') || searchParams.get('location')) && (
+              <div className="flex flex-wrap items-center gap-2 px-1">
+                {searchParams.get('subTheme') && (
+                  <span className="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-full shadow-xs">
+                    Sub-Theme: {searchParams.get('subTheme')}
+                    <button
+                      type="button"
+                      aria-label="Remove sub-theme filter"
+                      onClick={() => updateFilter('subTheme', '')}
+                      className="text-slate-400 hover:text-slate-700 cursor-pointer bg-transparent border-0 p-0 leading-none"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                )}
+                {searchParams.get('location') && (
+                  <span className="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-full shadow-xs">
+                    Location: {searchParams.get('location')}
+                    <button
+                      type="button"
+                      aria-label="Remove location filter"
+                      onClick={() => updateFilter('location', '')}
+                      className="text-slate-400 hover:text-slate-700 cursor-pointer bg-transparent border-0 p-0 leading-none"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -308,7 +369,7 @@ function Packages() {
                 return a.localeCompare(b);
               });
 
-              return sortedEntries.map(([country, tours]) => (
+              return sortedEntries.map(([country, countryTours]) => (
                 <section key={country} className="mb-16">
                   {/* ── Country Section Header ── */}
                   <div className="flex items-center gap-4 mb-8 pb-3 border-b border-[#e2d9cc]/60">
@@ -320,14 +381,14 @@ function Packages() {
                     <div>
                       <h2 className="text-3xl font-serif text-[#1a1a1a] leading-tight">{country}</h2>
                       <p className="text-xs text-gray-500 tracking-wider uppercase mt-0.5">
-                        {tours.length} {tours.length === 1 ? 'Journey' : 'Journeys'} Available
+                        {countryTours.length} {countryTours.length === 1 ? 'Journey' : 'Journeys'} Available
                       </p>
                     </div>
                   </div>
 
                   {/* ── Cards Grid ── */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                    {tours.map(tour => <TourCard key={tour._id || tour.id} tour={tour} />)}
+                    {countryTours.map(tour => <TourCard key={tour._id || tour.id} tour={tour} />)}
                   </div>
                 </section>
               ));

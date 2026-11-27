@@ -198,7 +198,16 @@ function Gallery() {
                         return (
                           <div
                             key={locationName}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Open ${locationName} gallery`}
                             onClick={() => handleSelectLocation(locationName)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                handleSelectLocation(locationName);
+                              }
+                            }}
                             className="flex-none w-[80%] sm:w-[45%] md:w-[30%] lg:w-[22%] h-64 relative rounded-2xl overflow-hidden cursor-pointer group shadow-sm snap-start border border-[#e2d9cc] hover:shadow-xl transition-shadow duration-300"
                           >
                             {/* Cover image */}
@@ -269,7 +278,10 @@ function Gallery() {
                 <span className="text-sm font-semibold tracking-widest text-[#9c826b] uppercase">Gallery</span>
                 <h2 className="font-serif text-4xl text-[#1a1a1a] mt-2">{selectedLocation}</h2>
                 <p className="text-[#64748b] mt-2 text-sm">
-                  {safeItems.filter(i => i.location === selectedLocation).length} items in this location
+                  {(() => {
+                    const locCount = safeItems.filter(i => i.location === selectedLocation).length;
+                    return `${locCount} ${locCount === 1 ? 'item' : 'items'} in this location`;
+                  })()}
                 </p>
               </div>
 
@@ -312,7 +324,16 @@ function Gallery() {
                       key={item._id}
                       custom={index}
                       variants={cardVariant}
+                      role={item.mediaType === 'image' ? 'button' : undefined}
+                      tabIndex={item.mediaType === 'image' ? 0 : undefined}
+                      aria-label={item.mediaType === 'image' ? `View ${item.title}` : undefined}
                       onClick={() => openLightbox(item)}
+                      onKeyDown={(e) => {
+                        if (item.mediaType === 'image' && (e.key === 'Enter' || e.key === ' ')) {
+                          e.preventDefault();
+                          openLightbox(item);
+                        }
+                      }}
                       className={`relative rounded-2xl overflow-hidden bg-[#e2d9cc] shadow-sm border border-[#e2d9cc] group ${
                         item.mediaType === 'image' ? 'cursor-pointer hover:shadow-xl transition-shadow duration-300' : ''
                       }`}
@@ -378,24 +399,24 @@ function Gallery() {
               transition={{ type: 'spring', damping: 22, stiffness: 320 }}
               onClick={e => e.stopPropagation()}
             >
-              <button className="lightbox-close" onClick={() => setLightboxIndex(null)}>✕</button>
+              <button type="button" aria-label="Close lightbox" className="lightbox-close" onClick={() => setLightboxIndex(null)}>✕</button>
               <img
                 src={lightboxPool[lightboxIndex].mediaUrl}
                 alt={lightboxPool[lightboxIndex].title}
                 className="lightbox-image"
               />
-              <div style={{ position: 'absolute', bottom: '-48px', color: 'white', textAlign: 'center', width: '100%' }}>
+              <div style={{ position: 'absolute', top: 'calc(100% + 12px)', color: 'white', textAlign: 'center', width: '100%' }}>
                 <h3 style={{ margin: '0 0 4px', fontFamily: "'Playfair Display', serif" }}>
                   {lightboxPool[lightboxIndex].title}
                 </h3>
-                <p style={{ margin: 0, color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: '0.88rem' }}>
+                <p style={{ margin: 0, color: '#cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: '0.88rem' }}>
                   <MapPin size={13} /> {lightboxPool[lightboxIndex].location}
                 </p>
               </div>
               {lightboxPool.length > 1 && (
                 <>
-                  <button className="lightbox-nav lightbox-nav-prev" onClick={() => setLightboxIndex(i => (i - 1 + lightboxPool.length) % lightboxPool.length)}>‹</button>
-                  <button className="lightbox-nav lightbox-nav-next" onClick={() => setLightboxIndex(i => (i + 1) % lightboxPool.length)}>›</button>
+                  <button type="button" aria-label="Previous image" className="lightbox-nav lightbox-nav-prev" onClick={() => setLightboxIndex(i => (i - 1 + lightboxPool.length) % lightboxPool.length)}>‹</button>
+                  <button type="button" aria-label="Next image" className="lightbox-nav lightbox-nav-next" onClick={() => setLightboxIndex(i => (i + 1) % lightboxPool.length)}>›</button>
                   <span className="lightbox-counter">{lightboxIndex + 1} / {lightboxPool.length}</span>
                 </>
               )}

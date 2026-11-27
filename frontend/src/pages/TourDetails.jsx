@@ -1,24 +1,16 @@
 // src/pages/TourDetails.jsx
-// Luxury editorial redesign â€” Black Tomato / Scott Dunn inspired layout.
-// Sections: Split Hero | Sticky Tabs | Overview | Itinerary | Map | Gallery | Enquire
-import { useState, useEffect, useContext, useCallback, useRef } from 'react';
-import { useParams, Link }   from 'react-router-dom';
-import axios                  from 'axios';
-import { motion }             from 'framer-motion';
-import { MapPin, Clock }      from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import axios from 'axios';
+import { motion } from 'framer-motion';
+import { MapPin, Clock } from 'lucide-react';
 import '../App.css';
 
-import { CurrencyContext }    from '../context/CurrencyContext';
-import PriceDisplay           from '../components/PriceDisplay';
-import LeadCaptureModal       from '../components/LeadCaptureModal';
-import HeroCarousel           from '../components/HeroCarousel';
-import StickyTabNav           from '../components/StickyTabNav';
-
-import TourMap                from '../components/TourMap';
+import PriceDisplay from '../components/PriceDisplay';
+import LeadCaptureModal from '../components/LeadCaptureModal';
+import HeroCarousel from '../components/HeroCarousel';
+import StickyTabNav from '../components/StickyTabNav';
 import Navbar from '../components/Navbar';
-
-// â”€â”€ CONFIG â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const WHATSAPP_NUMBER = 'YOUR_WHATSAPP_NUMBER'; // Replace: '9779800000000'
 
 const MONTHS = [
   'January','February','March','April','May','June',
@@ -33,7 +25,7 @@ const TOUR_TABS = [
   { id: 'section-enquire',    label: 'Enquire'     },
 ];
 
-// â”€â”€ Skeleton loader â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Skeleton loader ──────────────────────────────────────────────────────────
 function Skeleton() {
   return (
     <div style={{ background: '#050b16', minHeight: '100vh' }}>
@@ -42,8 +34,8 @@ function Skeleton() {
         .sk{ background:linear-gradient(90deg,#1e293b 25%,#273449 50%,#1e293b 75%);
              background-size:600px 100%;animation:shimmer 1.4s ease-in-out infinite;border-radius:4px; }
       `}</style>
-      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', minHeight:'100vh' }}>
-        <div style={{ padding:'120px 80px 80px', display:'flex', flexDirection:'column', gap:'24px' }}>
+      <div className="ed-split-hero">
+        <div className="ed-hero-left" style={{ display:'flex', flexDirection:'column', gap:'24px' }}>
           <div className="sk" style={{ height:'12px', width:'120px' }}/>
           <div className="sk" style={{ height:'52px', width:'80%' }}/>
           <div className="sk" style={{ height:'52px', width:'60%' }}/>
@@ -56,9 +48,9 @@ function Skeleton() {
   );
 }
 
-// â”€â”€ Main Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Main Component ───────────────────────────────────────────────────────────
 function TourDetails() {
-  const { id }                                     = useParams();
+  const { id } = useParams();
   const galleryRef = useRef(null);
 
   const scrollGallery = (direction) => {
@@ -68,7 +60,6 @@ function TourDetails() {
       current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
     }
   };
-  const { currency, toggleCurrency, formatPrice }  = useContext(CurrencyContext);
 
   const [tourData,        setTourData]        = useState(null);
   const [loading,         setLoading]         = useState(true);
@@ -76,7 +67,7 @@ function TourDetails() {
   const [openDay,         setOpenDay]         = useState(0); // first day open by default
   const [lightboxIndex,   setLightboxIndex]   = useState(null);
   const [modalOpen,       setModalOpen]       = useState(false);
-  const [scrolled,        setScrolled]        = useState(false);
+  const [isWishlisted,    setIsWishlisted]    = useState(false);
 
   const [inquiryData, setInquiryData] = useState({
     name: '', email: '', subject: '', message: '',
@@ -87,14 +78,7 @@ function TourDetails() {
   // Normalize tour data in case API returns an array for a single item fetch
   const tour = Array.isArray(tourData) ? tourData[0] : tourData;
 
-  // â”€â”€ Nav scroll-hide â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 80);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // â”€â”€ Data fetch â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Data fetch ─────────────────────────────────────────────────────────────
   useEffect(() => {
     axios.get(`${import.meta.env.VITE_API_URL}/api/tours/${id}`)
       .then(r => {
@@ -103,13 +87,22 @@ function TourDetails() {
         const resolvedTour = Array.isArray(r.data) ? r.data[0] : r.data;
         if (resolvedTour) {
           setInquiryData(f => ({ ...f, subject: `Enquiry about: ${resolvedTour.title}` }));
+          try {
+            const saved = JSON.parse(localStorage.getItem('samye_wishlist') || '[]');
+            setIsWishlisted(saved.includes(resolvedTour._id));
+          } catch {
+            setIsWishlisted(false);
+          }
         }
       })
       .catch(() => { setError('Could not load tour details.'); setLoading(false); });
   }, [id]);
 
-  // â”€â”€ Lightbox keyboard nav â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  const gallery = tour?.galleryImages || [];
+  // ── Lightbox keyboard nav ──────────────────────────────────────────────────
+  const gallery = tour?.galleryImages?.length > 0
+    ? tour.galleryImages
+    : [tour?.cardImage, tour?.heroImage].filter(Boolean);
+
   useEffect(() => {
     const handleKey = e => {
       if (lightboxIndex === null) return;
@@ -121,7 +114,7 @@ function TourDetails() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [lightboxIndex, gallery.length]);
 
-  // â”€â”€ Inquiry form handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Inquiry form handlers ──────────────────────────────────────────────────
   const handleInquiryChange = e =>
     setInquiryData(f => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -148,7 +141,21 @@ function TourDetails() {
     }
   }, []);
 
-  // â”€â”€ Route chain from itinerary titles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  const toggleWishlist = () => {
+    if (!tour?._id) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem('samye_wishlist') || '[]');
+      const next = saved.includes(tour._id)
+        ? saved.filter(savedId => savedId !== tour._id)
+        : [...saved, tour._id];
+      localStorage.setItem('samye_wishlist', JSON.stringify(next));
+      setIsWishlisted(next.includes(tour._id));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  // ── Route chain from itinerary titles ──────────────────────────────────────
   const routeStops = (() => {
     const stops = [];
     if (tour?.destination) stops.push(tour.destination);
@@ -159,7 +166,7 @@ function TourDetails() {
     return stops.concat(itinTitles).slice(0, 5);
   })();
 
-  // â”€â”€ Loading / Error states â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Loading / Error states ─────────────────────────────────────────────────
   if (loading) return <Skeleton />;
 
   if (error || !tour || Object.keys(tour).length === 0) return (
@@ -179,26 +186,25 @@ function TourDetails() {
     </div>
   );
 
-  // â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Helpers ────────────────────────────────────────────────────────────────
   const difficultyColor = {
     Easy: '#2ecc71', Moderate: '#f39c12', Challenging: '#e67e22', Hard: '#e63946',
   }[tour.difficulty] || '#1a5c9e';
 
   const isPOR = tour.price && typeof tour.price === 'object' && tour.price.displayType === 'por';
 
-  // â”€â”€ Render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <div className="app-wrapper">
 
-      {/* â”€â”€ Minimal fixed nav (dark, always visible on details page) â”€â”€ */}
       <Navbar />
 
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          1 Â· SPLIT HERO
-      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      {/* ══════════════════════════════════════════════════════
+          1 · SPLIT HERO
+      ══════════════════════════════════════════════════════ */}
       <section className="ed-split-hero">
 
-        {/* â”€â”€ LEFT: Editorial text panel â”€â”€ */}
+        {/* ── LEFT: Editorial text panel ── */}
         <motion.div
           className="ed-hero-left"
           initial={{ opacity: 0, x: -24 }}
@@ -217,7 +223,7 @@ function TourDetails() {
           {tour.description && (
             <p className="ed-hero-narrative">
               {tour.description.slice(0, 220)}
-              {tour.description.length > 220 ? 'â€¦' : ''}
+              {tour.description.length > 220 ? '…' : ''}
             </p>
           )}
 
@@ -288,7 +294,7 @@ function TourDetails() {
           </div>
         </motion.div>
 
-        {/* â”€â”€ RIGHT: Image carousel â”€â”€ */}
+        {/* ── RIGHT: Image carousel ── */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -302,14 +308,14 @@ function TourDetails() {
         </motion.div>
       </section>
 
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          2 Â· STICKY TAB NAV
-      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      {/* ══════════════════════════════════════════════════════
+          2 · STICKY TAB NAV
+      ══════════════════════════════════════════════════════ */}
       <StickyTabNav tabs={TOUR_TABS} />
 
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          3 Â· TWO-COLUMN CONTENT & ENQUIRY
-      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      {/* ══════════════════════════════════════════════════════
+          3 · TWO-COLUMN CONTENT & ENQUIRY
+      ══════════════════════════════════════════════════════ */}
       <div className="max-w-7xl mx-auto px-4 py-6 md:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         
         {/* ========================================== */}
@@ -317,27 +323,10 @@ function TourDetails() {
         {/* ========================================== */}
         <div className="lg:col-span-8 space-y-8 lg:space-y-10 order-last lg:order-first">
           
-          {/* Overview & Highlights */}
+          {/* Overview */}
           <section id="section-overview">
             <h2 className="font-serif text-2xl md:text-3xl text-[#1a1a1a] mb-6 border-b border-[#e2d9cc] pb-4">Overview</h2>
-            <p className="text-[#4a4238] leading-relaxed text-lg mb-8 whitespace-pre-wrap">{tour.description}</p>
-            
-            {tour.included?.length > 0 && (
-              <div>
-                <h3 className="font-serif text-2xl text-[#1a1a1a] mb-6">Journey Highlights</h3>
-                <ul className="space-y-4">
-                  {tour.included.map((item, i) => {
-                    if (!item) return null;
-                    return (
-                      <li key={item._id || i} className="flex items-start gap-4">
-                        <span className="text-[#d4af37] mt-1"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg></span>
-                        <span className="text-[#4a4238] leading-relaxed">{item}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
+            <p className="text-[#4a4238] leading-relaxed text-lg whitespace-pre-wrap">{tour.description}</p>
           </section>
 
           {/* Itinerary Accordion */}
@@ -411,7 +400,9 @@ function TourDetails() {
                         if (!item) return null;
                         return (
                           <li key={item._id || i} className="flex items-start gap-3">
-                            <span className="text-[#84a98c] font-bold mt-0.5">?</span>
+                            <span className="text-[#1a7a42] mt-1 shrink-0" aria-hidden="true">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7"/></svg>
+                            </span>
                             <span className="text-[#4a4238]">{item}</span>
                           </li>
                         );
@@ -427,7 +418,9 @@ function TourDetails() {
                         if (!item) return null;
                         return (
                           <li key={item._id || i} className="flex items-start gap-3">
-                            <span className="text-[#9c826b] font-bold mt-0.5">?</span>
+                            <span className="text-[#c0392b] mt-1 shrink-0" aria-hidden="true">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </span>
                             <span className="text-[#4a4238]">{item}</span>
                           </li>
                         );
@@ -476,20 +469,14 @@ function TourDetails() {
                 Enquire Now
               </button>
               <button 
-                className="w-14 h-14 flex items-center justify-center bg-white border border-[#e2d9cc] text-[#1a5c9e] hover:bg-[#fbf9f5] rounded-xl transition shadow-sm shrink-0 cursor-pointer"
-                onClick={() => {
-                  const saved = JSON.parse(localStorage.getItem('samye_wishlist') || '[]');
-                  if (saved.includes(tour._id)) {
-                    localStorage.setItem('samye_wishlist', JSON.stringify(saved.filter(id => id !== tour._id)));
-                    alert('Removed from wishlist');
-                  } else {
-                    localStorage.setItem('samye_wishlist', JSON.stringify([...saved, tour._id]));
-                    alert('Added to wishlist');
-                  }
-                }}
-                aria-label="Save to Wishlist"
+                type="button"
+                className={`w-14 h-14 flex items-center justify-center bg-white border rounded-xl transition shadow-sm shrink-0 cursor-pointer ${isWishlisted ? 'border-[#e63946] text-[#e63946]' : 'border-[#e2d9cc] text-[#1a5c9e] hover:bg-[#fbf9f5]'}`}
+                onClick={toggleWishlist}
+                aria-label={isWishlisted ? 'Remove from Wishlist' : 'Save to Wishlist'}
+                aria-pressed={isWishlisted}
+                title={isWishlisted ? 'Saved to wishlist' : 'Save to wishlist'}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill={isWishlisted ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                 </svg>
               </button>
@@ -497,43 +484,18 @@ function TourDetails() {
           </div>
 
           {/* Card 2: Categorization & Tags Card */}
-          <div className="bg-[#f4efe6] p-6 rounded-2xl border border-[#e2d9cc] shadow-sm">
-            <h4 className="font-serif text-xl text-[#1a1a1a] mb-5 border-b border-[#e2d9cc] pb-3">Experience Style</h4>
-            <div className="flex flex-wrap gap-2">
-              {[...(tour.experienceTheme || []), ...(tour.subTheme || []), ...(tour.travelStyle || [])].filter(Boolean).map((tag, i) => (
-                <span key={i} className="bg-[#eae3d5] text-[#4a4238] px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide">
-                  {tag}
-                </span>
-              ))}
+          {[...(tour.experienceTheme || []), ...(tour.subTheme || []), ...(tour.travelStyle || [])].filter(Boolean).length > 0 && (
+            <div className="bg-[#f4efe6] p-6 rounded-2xl border border-[#e2d9cc] shadow-sm">
+              <h4 className="font-serif text-xl text-[#1a1a1a] mb-5 border-b border-[#e2d9cc] pb-3">Experience Style</h4>
+              <div className="flex flex-wrap gap-2">
+                {[...(tour.experienceTheme || []), ...(tour.subTheme || []), ...(tour.travelStyle || [])].filter(Boolean).map((tag, i) => (
+                  <span key={i} className="bg-[#eae3d5] text-[#4a4238] px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide">
+                    {tag}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
-
-          {/* Card 3: At A Glance */}
-          <div className="bg-white border border-[#e2d9cc] p-6 mt-6">
-            <h3 className="text-xs font-serif uppercase tracking-widest text-gray-500 mb-4 border-b border-[#e2d9cc]/60 pb-2">
-              At a Glance
-            </h3>
-            <div className="flex flex-col space-y-3 text-sm">
-              {tour.duration && (
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-500">Duration</span>
-                  <span className="font-medium text-gray-900 text-right">{tour.duration}</span>
-                </div>
-              )}
-              {tour.difficulty && (
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-500">Difficulty</span>
-                  <span className="font-medium text-gray-900 text-right">{tour.difficulty}</span>
-                </div>
-              )}
-              {tour.destination && (
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-500">Destination</span>
-                  <span className="font-medium text-gray-900 text-right">{tour.destination}</span>
-                </div>
-              )}
-            </div>
-          </div>
+          )}
 
         </div>
       </div>
@@ -550,9 +512,18 @@ function TourDetails() {
         </div>
         <div className="relative group">
           <div ref={galleryRef} className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] scroll-smooth">
-            {(tour.galleryImages?.length > 0 ? tour.galleryImages : [tour.cardImage, tour.heroImage]).filter(Boolean).map((img, i) => (
+            {gallery.map((img, i) => (
               <div 
-                key={i} 
+                key={i}
+                role="button"
+                tabIndex={0}
+                aria-label={`Open gallery image ${i + 1}`}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setLightboxIndex(i);
+                  }
+                }}
                 className="flex-none w-[85%] sm:w-[60%] md:w-[45%] lg:w-[35%] snap-center rounded-2xl overflow-hidden shadow-sm border border-[#e2d9cc] relative cursor-pointer group/item"
                 onClick={() => setLightboxIndex(i)}
               >
@@ -566,18 +537,28 @@ function TourDetails() {
             ))}
           </div>
           
-          <button onClick={() => scrollGallery('left')} className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-[#9c826b] w-12 h-12 rounded-full items-center justify-center shadow-lg transition-all focus:outline-none border border-[#e2d9cc] opacity-0 group-hover:opacity-100">
+          <button
+            type="button"
+            aria-label="Scroll gallery left"
+            onClick={() => scrollGallery('left')}
+            className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-[#9c826b] w-12 h-12 rounded-full items-center justify-center shadow-lg transition-all focus:outline-none focus:opacity-100 border border-[#e2d9cc] opacity-80 group-hover:opacity-100"
+          >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
           </button>
           
-          <button onClick={() => scrollGallery('right')} className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-[#9c826b] w-12 h-12 rounded-full items-center justify-center shadow-lg transition-all focus:outline-none border border-[#e2d9cc] opacity-0 group-hover:opacity-100">
+          <button
+            type="button"
+            aria-label="Scroll gallery right"
+            onClick={() => scrollGallery('right')}
+            className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-[#9c826b] w-12 h-12 rounded-full items-center justify-center shadow-lg transition-all focus:outline-none focus:opacity-100 border border-[#e2d9cc] opacity-80 group-hover:opacity-100"
+          >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </button>
         </div>
       </div>
 
       {/* Centered Enquiry Section */}
-      <div className="max-w-3xl mx-auto px-4 py-10 md:py-16" id="enquiry-section">
+      <div className="max-w-3xl mx-auto px-4 py-10 md:py-16" id="section-enquire">
           <div className="text-center mb-10">
             <span className="text-sm font-semibold tracking-widest text-[#9c826b] uppercase">Start Planning</span>
             <h2 className="font-serif text-4xl text-[#1a1a1a] mt-3">Enquire About This Tour</h2>
@@ -622,7 +603,7 @@ function TourDetails() {
                   <select name="groupSize" value={inquiryData.groupSize} onChange={handleInquiryChange} className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#1a5c9e]">
                     <option value="1">Solo (1)</option>
                     <option value="2">Couple (2)</option>
-                    <option value="3-5">Small Group (3â€“5)</option>
+                    <option value="3-5">Small Group (3–5)</option>
                     <option value="6+">Large Group (6+)</option>
                   </select>
                 </div>
@@ -649,29 +630,29 @@ function TourDetails() {
               </div>
 
               <button type="submit" className="w-full bg-[#1a5c9e] hover:bg-[#246ab5] text-white font-medium py-4 rounded-xl transition shadow-sm text-lg mt-2 cursor-pointer">
-                Send Enquiry â†’
+                Send Enquiry →
               </button>
             </form>
           </div>
         </div>
 
-      {/* -------------------------------------------
+      {/* ══════════════════════════════════════════════════════
           LIGHTBOX PORTAL
-      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
-      {lightboxIndex !== null && (
+      ══════════════════════════════════════════════════════ */}
+      {lightboxIndex !== null && gallery[lightboxIndex] && (
         <div className="lightbox-overlay" onClick={() => setLightboxIndex(null)}>
           <div className="lightbox-content" onClick={e => e.stopPropagation()}>
-            <button className="lightbox-close p-2" onClick={() => setLightboxIndex(null)}>
+            <button type="button" aria-label="Close lightbox" className="lightbox-close p-2" onClick={() => setLightboxIndex(null)}>
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
             <img src={gallery[lightboxIndex]} alt="" className="lightbox-image" />
             {gallery.length > 1 && (
               <>
-                <button className="lightbox-nav lightbox-nav-prev p-2"
+                <button type="button" aria-label="Previous image" className="lightbox-nav lightbox-nav-prev p-2"
                   onClick={() => setLightboxIndex(i => (i - 1 + gallery.length) % gallery.length)}>
                   <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
                 </button>
-                <button className="lightbox-nav lightbox-nav-next p-2"
+                <button type="button" aria-label="Next image" className="lightbox-nav lightbox-nav-next p-2"
                   onClick={() => setLightboxIndex(i => (i + 1) % gallery.length)}>
                   <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
                 </button>
@@ -682,12 +663,13 @@ function TourDetails() {
         </div>
       )}
 
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      {/* ══════════════════════════════════════════════════════
           LEAD CAPTURE MODAL (itinerary download)
-      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      ══════════════════════════════════════════════════════ */}
       {modalOpen && (
         <LeadCaptureModal
           tour={tour}
+          itemType="tour"
           onClose={() => setModalOpen(false)}
         />
       )}

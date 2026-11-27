@@ -8,20 +8,16 @@ function HeroCarousel({ images = [], heroImage = '' }) {
   const slides = images.length > 0 ? images : (heroImage ? [heroImage] : []);
 
   const [active, setActive]     = useState(0);
-  const [liked, setLiked]       = useState(false);
-  const [direction, setDirection] = useState('next'); // for animation hint
 
   const goTo = useCallback((idx) => {
     setActive(idx);
   }, []);
 
   const goNext = useCallback(() => {
-    setDirection('next');
     setActive(i => (i + 1) % slides.length);
   }, [slides.length]);
 
   const goPrev = useCallback(() => {
-    setDirection('prev');
     setActive(i => (i - 1 + slides.length) % slides.length);
   }, [slides.length]);
 
@@ -63,19 +59,6 @@ function HeroCarousel({ images = [], heroImage = '' }) {
 
       {/* ── Subtle gradient overlay at bottom ── */}
       <div className="hc-gradient" />
-
-      {/* ── Wishlist / Heart button ── */}
-      <button
-        className={`hc-wish ${liked ? 'hc-wish--active' : ''}`}
-        onClick={() => setLiked(l => !l)}
-        aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'}
-        title={liked ? 'Saved to wishlist' : 'Save to wishlist'}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'}
-          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-        </svg>
-      </button>
 
       {/* ── Prev / Next arrows (only if multiple slides) ── */}
       {slides.length > 1 && (

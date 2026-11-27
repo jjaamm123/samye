@@ -56,7 +56,7 @@ function PriceDisplay({ price, className = '', size = 'md' }) {
 
   if (displayType === 'por') {
     return (
-      <span className={className} style={{ ...baseStyle, color: '#64748b', fontStyle: 'italic' }}>
+      <span className={className} style={{ ...baseStyle, opacity: 0.85, fontStyle: 'italic' }}>
         Price on Request
       </span>
     );

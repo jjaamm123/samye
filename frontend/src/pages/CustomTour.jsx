@@ -7,30 +7,17 @@ import Loader from '../components/Loader';
 import VisualMoodboard    from '../components/VisualMoodboard';
 import MultiStepLeadModal from '../components/MultiStepLeadModal';
 
-
-/**
- * Parses diverse duration strings into numerical days for aggregation.
- * @param {string|number} durationStr - The duration (e.g., '11 days', 'half day', 3)
- * @returns {number} The duration normalized in days.
- */
-function parseDurationToDays(durationStr) {
-  if (!durationStr) return 1;
-  const s = String(durationStr).toLowerCase();
-  if (s.includes('full day') || s === '1 day') return 1;
-  if (s.includes('half day')) return 0.5;
-  const hourMatch = s.match(/(\d+\.?\d*)\s*hour/);
-  if (hourMatch) return parseFloat(hourMatch[1]) / 8;
-  const dayMatch = s.match(/(\d+\.?\d*)\s*day/);
-  if (dayMatch) return parseFloat(dayMatch[1]);
-  return 1;
-}
+const INTENSITY_RANK = { Easy: 1, Moderate: 2, Hard: 3, Challenging: 4, Intense: 4, Extreme: 5 };
+const INTENSITY_COLOR = {
+  Easy: '#2ecc71', Moderate: '#f39c12', Hard: '#e63946',
+  Challenging: '#c0392b', Intense: '#e67e22', Extreme: '#e63946',
+};
 
 export default function CustomTour() {
 
   // STATE MANAGEMENT
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [scrolled, setScrolled] = useState(false);
   const [tours, setTours] = useState([]);
   const [adventures, setAdventures] = useState([]);
   const [loadingTours, setLoadingTours] = useState(true);
@@ -43,12 +30,6 @@ export default function CustomTour() {
   const [groupSize, setGroupSize] = useState(2);
   const [travelDate, setTravelDate] = useState('');
   const [tripName, setTripName] = useState('My Custom Journey');
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     axios.get(`${import.meta.env.VITE_API_URL}/api/tours`)
@@ -93,7 +74,7 @@ export default function CustomTour() {
 
   const totalTripDays = useMemo(() => {
     // Number() correctly handles both stored-as-number (11) and numeric-string ('11') durations.
-    // parseDurationToDays only matched strings containing the word "day" â€” bare integers failed.
+    // parseDurationToDays only matched strings containing the word "day" — bare integers failed.
     const baseDays = tripItems.reduce((acc, i) => {
       const match = String(i.duration || '').match(/(\d+)\s*Day/i) || String(i.duration || '').match(/^(\d+)$/);
       const days = match ? parseInt(match[1], 10) : 0;
@@ -103,11 +84,6 @@ export default function CustomTour() {
   }, [tripItems, transitDays]);
 
   // DERIVED EXPEDITION STATS
-  const INTENSITY_RANK = { Easy: 1, Moderate: 2, Hard: 3, Challenging: 4, Intense: 4, Extreme: 5 };
-  const INTENSITY_COLOR = {
-    Easy: '#2ecc71', Moderate: '#f39c12', Hard: '#e63946',
-    Challenging: '#c0392b', Intense: '#e67e22', Extreme: '#e63946',
-  };
   const maxIntensity = useMemo(() => {
     const tags = tripItems.map(i => i.difficulty || i.intensity).filter(Boolean);
     if (tags.length === 0) return null;
@@ -123,7 +99,6 @@ export default function CustomTour() {
   }, [tripItems]);
 
   // SAFE ARRAY GUARDS
-  // NOTE: Type-guarding API arrays to prevent runtime filter() exceptions during hot re-renders.
   const safeTours      = Array.isArray(tours)      ? tours      : [];
   const safeAdventures = Array.isArray(adventures) ? adventures : [];
 
@@ -155,9 +130,6 @@ export default function CustomTour() {
         </div>
       </div>
 
-      {/* â”€â”€ THE CURRENCY TOGGLE has been removed (inquiry-only model) â”€â”€ */}
-
-
       <div className="builder-layout">
 
         <div className="builder-picker">
@@ -168,6 +140,7 @@ export default function CustomTour() {
 
           <input
             type="text"
+            aria-label="Search tours or adventures"
             className="builder-search"
             placeholder="Search tours or adventures..."
             value={pickerSearch}
@@ -233,6 +206,7 @@ export default function CustomTour() {
 
           <input
             type="text"
+            aria-label="Trip name"
             className="builder-trip-name-input"
             value={tripName}
             onChange={e => setTripName(e.target.value)}
@@ -243,9 +217,9 @@ export default function CustomTour() {
             <div className="builder-input-group">
               <label className="builder-input-label">Group Size</label>
               <div className="builder-stepper">
-                <button onClick={() => setGroupSize(s => Math.max(1, s - 1))}>-</button>
+                <button type="button" aria-label="Decrease group size" onClick={() => setGroupSize(s => Math.max(1, s - 1))}>-</button>
                 <span>{groupSize}</span>
-                <button onClick={() => setGroupSize(s => s + 1)}>+</button>
+                <button type="button" aria-label="Increase group size" onClick={() => setGroupSize(s => s + 1)}>+</button>
               </div>
               <span className="builder-input-hint">
                 Specify number of travellers
@@ -253,8 +227,9 @@ export default function CustomTour() {
             </div>
 
             <div className="builder-input-group" style={{ gridColumn: 'span 2' }}>
-              <label className="builder-input-label">Travel Date</label>
+              <label htmlFor="builder-travel-date" className="builder-input-label">Travel Date</label>
               <input
+                id="builder-travel-date"
                 type="date"
                 className="builder-date-input"
                 value={travelDate}
@@ -266,7 +241,11 @@ export default function CustomTour() {
 
           {tripItems.length === 0 ? (
             <div className="builder-empty-trip">
-              <span className="builder-empty-icon"></span>
+              <span className="builder-empty-icon text-[#9c826b]" aria-hidden="true">
+                <svg className="w-10 h-10 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                </svg>
+              </span>
               <p>Your trip is empty. Add packages from the left panel to get started.</p>
             </div>
           ) : (
@@ -302,7 +281,15 @@ export default function CustomTour() {
                           <span>{item.duration}</span>
                         </div>
                       </div>
-                      <button className="builder-remove-btn flex items-center justify-center p-1" onClick={() => removeItem(item.uid)} title="Remove"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.title}`}
+                        className="builder-remove-btn flex items-center justify-center p-1"
+                        onClick={() => removeItem(item.uid)}
+                        title="Remove"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -316,7 +303,7 @@ export default function CustomTour() {
             </div>
           )}
 
-          {/* â”€â”€ Duration chip â”€â”€ */}
+          {/* ── Duration chip ── */}
           {totalTripDays > 0 && (
             <div className="builder-totals-bar">
               <div className="builder-total-chip">
@@ -326,7 +313,7 @@ export default function CustomTour() {
             </div>
           )}
 
-          {/* â”€â”€ Expedition Overview â€” fills the empty bottom space â”€â”€ */}
+          {/* ── Expedition Overview ── */}
           {tripItems.length > 0 && (
             <div style={{
               marginTop: '18px',
@@ -352,7 +339,7 @@ export default function CustomTour() {
                     }} />
                     <div>
                       <div style={{
-                        fontSize: '0.62rem', color: '#94a3b8', fontFamily: "'Inter', sans-serif",
+                        fontSize: '0.62rem', color: '#64748b', fontFamily: "'Inter', sans-serif",
                         letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px',
                       }}>
                         Max Intensity
@@ -376,10 +363,12 @@ export default function CustomTour() {
                     borderRadius: '4px',
                     flex: '1 1 140px',
                   }}>
-                    <span style={{ fontSize: '1rem' }}>ðŸŽ¯</span>
+                    <svg className="w-4 h-4 text-[#1a5c9e] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                    </svg>
                     <div>
                       <div style={{
-                        fontSize: '0.62rem', color: '#94a3b8', fontFamily: "'Inter', sans-serif",
+                        fontSize: '0.62rem', color: '#64748b', fontFamily: "'Inter', sans-serif",
                         letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px',
                       }}>
                         Bundle
@@ -393,31 +382,6 @@ export default function CustomTour() {
                     </div>
                   </div>
                 )}
-
-                <div style={{
-                  display: 'flex', alignItems: 'center', gap: '8px',
-                  padding: '10px 16px',
-                  background: '#fafaf9',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '4px',
-                  flex: '1 1 120px',
-                }}>
-                  <span style={{ fontSize: '1rem' }}>ðŸ‘¥</span>
-                  <div>
-                    <div style={{
-                      fontSize: '0.62rem', color: '#94a3b8', fontFamily: "'Inter', sans-serif",
-                      letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px',
-                    }}>
-                      Group Size
-                    </div>
-                    <div style={{
-                      fontSize: '0.82rem', fontWeight: '700', color: '#050b16',
-                      fontFamily: "'Inter', sans-serif",
-                    }}>
-                      {groupSize} {groupSize === 1 ? 'Person' : 'People'}
-                    </div>
-                  </div>
-                </div>
               </div>
 
               {/* Row 2: Trip protection trust badges */}
@@ -446,7 +410,7 @@ export default function CustomTour() {
                       {badge.label}
                     </div>
                     <div style={{
-                      fontSize: '0.6rem', color: '#94a3b8',
+                      fontSize: '0.6rem', color: '#64748b',
                       fontFamily: "'Inter', sans-serif", marginTop: '1px',
                     }}>
                       {badge.sub}
@@ -458,7 +422,7 @@ export default function CustomTour() {
           )}
         </div>
 
-        {/* â”€â”€ RIGHT: Visual Expedition Moodboard (replaces old cost breakdown) â”€â”€ */}
+        {/* ── RIGHT: Visual Expedition Moodboard ── */}
         <VisualMoodboard
           selectedTours={tripItems}
           totalTripDays={totalTripDays}
@@ -468,7 +432,7 @@ export default function CustomTour() {
 
       </div>
 
-      {/* â”€â”€ MULTI-STEP LEAD CAPTURE MODAL â”€â”€ */}
+      {/* ── MULTI-STEP LEAD CAPTURE MODAL ── */}
       <MultiStepLeadModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

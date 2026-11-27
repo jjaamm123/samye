@@ -1,17 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
 import '../App.css';
 import Navbar from '../components/Navbar';
 
 function About() {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   return (
     <div className="app-wrapper">
 
@@ -49,8 +40,8 @@ function About() {
               monasteries, and the authentic heartbeat of the mountains.
             </p>
             <p>
-              Every journey we craft is tailored to honour the landscape, the culture, and � most
-              importantly � the traveller. Whether you seek the solitude of a high-altitude trek
+              Every journey we craft is tailored to honour the landscape, the culture, and — most
+              importantly — the traveller. Whether you seek the solitude of a high-altitude trek
               or the warmth of a monastery stay, we'll get you there safely and meaningfully.
             </p>
           </div>

@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 
-function LeadCaptureModal({ tour, onClose }) {
+function LeadCaptureModal({ tour, adventure, itemType = 'tour', onClose }) {
+  const item = tour || adventure;
   const [formData, setFormData] = useState({ name: '', email: '', whatsapp: '' });
   const [status, setStatus]     = useState('idle'); // 'idle' | 'loading' | 'success' | 'error'
   const [errorMsg, setErrorMsg] = useState('');
@@ -40,8 +41,8 @@ function LeadCaptureModal({ tour, onClose }) {
         name:      formData.name,
         email:     formData.email,
         whatsapp:  formData.whatsapp,
-        tourId:    tour._id,
-        tourTitle: tour.title,
+        tourId:    item?._id,
+        tourTitle: item?.title,
       });
       setStatus('success');
     } catch (err) {
@@ -51,11 +52,16 @@ function LeadCaptureModal({ tour, onClose }) {
     }
   };
 
-  // Simulate an itinerary "download" by opening a print-friendly tour URL
+  // Simulate an itinerary "download" by opening a print-friendly detail URL
   const handleDownload = () => {
-    window.open(`/tour/${tour._id}?print=1`, '_blank', 'noopener,noreferrer');
+    const routeSegment = itemType === 'adventure' ? 'adventure' : 'tour';
+    if (item?._id) {
+      window.open(`/${routeSegment}/${item._id}?print=1`, '_blank', 'noopener,noreferrer');
+    }
     onClose();
   };
+
+  if (!item) return null;
 
   return (
     <div
@@ -190,7 +196,7 @@ function LeadCaptureModal({ tour, onClose }) {
             </h2>
             <p style={{ color: 'rgba(241,245,249,0.65)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '24px' }}>
               Your details have been received. Click below to view and download
-              the full itinerary for <strong style={{ color: '#e8b84b' }}>{tour.title}</strong>.
+              the full itinerary for <strong style={{ color: '#e8b84b' }}>{item.title}</strong>.
             </p>
             <button className="lcm-download-btn" onClick={handleDownload}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -232,10 +238,10 @@ function LeadCaptureModal({ tour, onClose }) {
               }}>
                 Unlock the Full Itinerary
               </h2>
-              <p style={{ color: 'rgba(241,245,249,0.55)', fontSize: '0.87rem', lineHeight: 1.6, margin: 0 }}>
+              <p style={{ color: 'rgba(241,245,249,0.65)', fontSize: '0.87rem', lineHeight: 1.6, margin: 0 }}>
                 Enter your details to instantly download the complete day-by-day itinerary
                 and pricing breakdown for{' '}
-                <strong style={{ color: '#e8b84b', fontWeight: '600' }}>{tour.title}</strong>.
+                <strong style={{ color: '#e8b84b', fontWeight: '600' }}>{item.title}</strong>.
               </p>
             </div>
 
@@ -321,8 +327,8 @@ function LeadCaptureModal({ tour, onClose }) {
             </form>
 
             {/* Privacy note */}
-            <p style={{ textAlign: 'center', marginTop: '14px', color: 'rgba(241,245,249,0.3)', fontSize: '0.75rem', lineHeight: 1.5 }}>
-              🔒 We respect your privacy. No spam, ever.
+            <p style={{ textAlign: 'center', marginTop: '14px', color: 'rgba(241,245,249,0.65)', fontSize: '0.75rem', lineHeight: 1.5 }}>
+              We respect your privacy. No spam, ever.
             </p>
           </>
         )}
