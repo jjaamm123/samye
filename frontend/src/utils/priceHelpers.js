@@ -1,7 +1,3 @@
-// src/utils/priceHelpers.js
-// Shared price utility functions for Tours (nested object) and Adventures (flat number).
-// Imported by VisualMoodboard, CustomTour, and any future components that need price handling.
-
 /**
  * Safely extract a numeric amount from a price field that may be:
  *   a) a nested object  { amount: 1200, displayType: 'exact' }
@@ -15,19 +11,19 @@ export function getPriceAmount(price) {
 }
 
 /**
- * Returns the displayType for a price, defaulting to 'exact' for flat numbers.
+ * Returns the displayType for a price.
  * Possible values: 'por' | 'starting_from' | 'exact'
  */
-export function getPriceDisplayType(price) {
-  if (price && typeof price === 'object') return price?.displayType ?? 'starting_from';
-  return 'exact';
+export function getPriceDisplayType(price, fallback = 'starting_from') {
+  if (price == null) return 'por';
+  if (typeof price === 'object') return price?.displayType ?? fallback;
+  return fallback;
 }
 
 /**
  * Returns true if this price should NOT produce a hard numeric total.
- * (i.e. it requires a custom quote)
  */
 export function isBespokePrice(price) {
-  const dt = getPriceDisplayType(price);
+  const dt = getPriceDisplayType(price, 'exact');
   return dt === 'por' || dt === 'starting_from';
 }

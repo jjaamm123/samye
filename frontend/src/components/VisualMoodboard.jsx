@@ -1,342 +1,159 @@
 import { Link } from 'react-router-dom';
+import { ExternalLink, Map, MessageSquare, Mountain, X } from 'lucide-react';
 
-// THEME TOKENS
-const NAVY   = '#050b16';
-const LAPIS  = '#1a5c9e';
-const GOLD   = '#d4af37';
-const STONE  = '#fafaf9';
-const BORDER = '#e5e7eb';
-
-const TYPE_TAG = {
-  tour:      { bg: 'rgba(26,92,158,0.82)',  color: '#fff' },
-  adventure: { bg: 'rgba(230,57,70,0.82)',  color: '#fff' },
-};
-
-// MOOD CARD COMPONENT
 function MoodCard({ item, onRemove }) {
-  const imgSrc  = item.cardImage || item.featuredImage || item.heroImage || '';
-  const detailsPath = item.type === 'tour'
-    ? `/tours/${item._id}`
-    : `/adventures/${item._id}`;
+  const imgSrc = item.cardImage || item.featuredImage || item.heroImage || '';
+  const detailsPath =
+    item.type === 'tour' ? `/tours/${item._id}` : `/adventures/${item._id}`;
 
   return (
-    <div style={{
-      position: 'relative',
-      borderRadius: '6px',
-      overflow: 'hidden',
-      aspectRatio: '3/2',
-      background: '#1a1a2e',
-      flexShrink: 0,
-    }}>
-      {imgSrc
-        ? <img
+    <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 p-2.5">
+      <div className="size-16 shrink-0 overflow-hidden rounded-md bg-white/10">
+        {imgSrc ? (
+          <img
             src={imgSrc}
             alt={item.title}
             loading="lazy"
-            style={{
-              position: 'absolute', inset: 0,
-              width: '100%', height: '100%', objectFit: 'cover',
-              transition: 'transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94)',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.06)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; }}
+            className="size-full object-cover"
           />
-        : <div style={{
-            position: 'absolute', inset: 0,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '2.5rem', color: 'rgba(255,255,255,0.2)',
-          }}>
-            🏔️
+        ) : (
+          <div className="flex size-full items-center justify-center text-white/40">
+            <Mountain className="size-5" aria-hidden="true" />
           </div>
-      }
-      <div style={{
-        position: 'absolute', inset: 0,
-        background: 'linear-gradient(to top, rgba(5,11,22,0.92) 0%, rgba(5,11,22,0.4) 50%, rgba(5,11,22,0.1) 100%)',
-        pointerEvents: 'none',
-      }} />
-      <span style={{
-        position: 'absolute', top: '10px', left: '10px',
-        padding: '3px 9px',
-        background: TYPE_TAG[item.type]?.bg || 'rgba(0,0,0,0.7)',
-        color: TYPE_TAG[item.type]?.color || '#fff',
-        fontSize: '0.62rem', fontWeight: '700', letterSpacing: '0.1em',
-        textTransform: 'uppercase', borderRadius: '2px',
-        fontFamily: "'Inter', sans-serif",
-      }}>
-        {item.type === 'adventure' ? (item.sportType || 'Adventure') : 'Tour'}
-      </span>
-      <div style={{
-        position: 'absolute', bottom: 0, left: 0, right: 0,
-        padding: '12px 14px 12px',
-        display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between',
-        gap: '8px',
-      }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h4 style={{
-            margin: '0 0 3px',
-            fontSize: '0.88rem', fontWeight: '700',
-            color: '#fff', fontFamily: "'Playfair Display', serif",
-            lineHeight: 1.25,
-            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-          }}>
+        )}
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <span
+          className={
+            item.type === 'adventure'
+                ? 'inline-block rounded bg-crimson/20 px-1.5 py-0.5 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-red-300'
+                : 'inline-block rounded bg-lapis/30 px-1.5 py-0.5 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-blue-200'
+          }
+        >
+          {item.type === 'adventure' ? item.sportType || 'Adventure' : 'Tour'}
+        </span>
+          <h4 className="mt-1 truncate font-serif text-sm font-normal text-white">
             {item.title}
           </h4>
-          <span style={{
-            fontSize: '0.7rem', color: 'rgba(255,255,255,0.65)',
-            fontFamily: "'Inter', sans-serif",
-          }}>
-            {item.duration ? item.duration : ''}
-            {(item.destination || item.location)
-              ? ` · ${item.destination || item.location}`
-              : ''}
-          </span>
-        </div>
-        <Link
-          to={detailsPath}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="View full details"
-          style={{
-            display: 'flex', alignItems: 'center', gap: '4px',
-            padding: '5px 10px',
-            background: 'rgba(255,255,255,0.12)',
-            backdropFilter: 'blur(6px)',
-            border: '1px solid rgba(255,255,255,0.25)',
-            borderRadius: '3px',
-            color: '#fff',
-            fontSize: '0.66rem', fontWeight: '600', letterSpacing: '0.06em',
-            textTransform: 'uppercase',
-            textDecoration: 'none',
-            flexShrink: 0,
-            transition: 'background 0.2s',
-          }}
-          onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.22)'; }}
-          onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.12)'; }}
-        >
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-            <polyline points="15 3 21 3 21 9"/>
-            <line x1="10" y1="14" x2="21" y2="3"/>
-          </svg>
-          Details
-        </Link>
+          <div className="mt-0.5 flex items-center justify-between gap-2">
+            <span className="truncate text-xs text-white/65 tabular-nums">
+              {item.duration || ''}
+              {item.destination || item.location
+                ? ` · ${item.destination || item.location}`
+                : ''}
+            </span>
+            <Link
+              to={detailsPath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-gold no-underline hover:text-white"
+            >
+              Details
+              <ExternalLink className="size-3" aria-hidden="true" />
+            </Link>
+          </div>
       </div>
+
       <button
         type="button"
         onClick={() => onRemove(item.uid)}
         aria-label={`Remove ${item.title} from trip`}
-        title="Remove from trip"
-        style={{
-          position: 'absolute', top: '8px', right: '8px',
-          width: '24px', height: '24px',
-          background: 'rgba(5,11,22,0.7)', backdropFilter: 'blur(4px)',
-          border: '1px solid rgba(255,255,255,0.15)',
-          borderRadius: '50%',
-          color: '#fff', fontSize: '0.62rem', fontWeight: '700',
-          cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          transition: 'background 0.2s',
-        }}
-        onMouseEnter={e => { e.currentTarget.style.background = 'rgba(230,57,70,0.85)'; }}
-        onMouseLeave={e => { e.currentTarget.style.background = 'rgba(5,11,22,0.7)'; }}
+        className="inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 text-white/75 transition-colors duration-150 hover:border-crimson hover:bg-crimson hover:text-white cursor-pointer"
       >
-        ✕
+        <X className="size-3.5" aria-hidden="true" />
       </button>
     </div>
   );
 }
 
-// ── Main moodboard component ──────────────────────────────────────────────────
-function VisualMoodboard({ selectedTours, totalTripDays, onRequestItinerary, onRemove }) {
+function VisualMoodboard({
+  selectedTours,
+  totalTripDays,
+  onRequestItinerary,
+  onRemove,
+  onFocusPicker,
+}) {
   const hasItems = (selectedTours?.length ?? 0) > 0;
 
   return (
-    <div style={{
-      position: 'sticky',
-      top: '100px',
-      display: 'flex',
-      flexDirection: 'column',
-      background: NAVY,
-      borderRadius: '6px',
-      overflow: 'hidden',
-      maxHeight: 'calc(100vh - 120px)',
-      border: '1px solid rgba(255,255,255,0.07)',
-    }}>
-
-      {/* ── Header ── */}
-      <div style={{
-        padding: '20px 22px 16px',
-        borderBottom: '1px solid rgba(255,255,255,0.08)',
-        flexShrink: 0,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
+    <aside className="flex flex-col overflow-hidden rounded-xl border border-white/10 bg-navy text-white lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)]">
+      <div className="border-b border-white/10 px-5 py-4">
+        <div className="flex items-start justify-between gap-3">
           <div>
-            <span style={{
-              display: 'block',
-              fontSize: '0.62rem', fontWeight: '700', letterSpacing: '0.14em',
-              textTransform: 'uppercase', color: GOLD, marginBottom: '5px',
-              fontFamily: "'Inter', sans-serif",
-            }}>
-              Expedition Blueprint
-            </span>
-            <h3 style={{
-              margin: 0, fontSize: '1.05rem', fontWeight: '700',
-              fontFamily: "'Playfair Display', serif", color: '#fff',
-              lineHeight: 1.2,
-            }}>
-              {hasItems
-                ? `${selectedTours.length} Package${selectedTours.length > 1 ? 's' : ''} Selected`
-                : 'Your Moodboard'}
-            </h3>
-          </div>
-
-          {/* Total Days chip */}
-          {hasItems && (
-            <div style={{
-              textAlign: 'center',
-              padding: '8px 14px',
-              background: 'rgba(212,175,55,0.12)',
-              border: '1px solid rgba(212,175,55,0.3)',
-              borderRadius: '4px',
-              flexShrink: 0,
-            }}>
-              <span style={{
-                display: 'block', fontSize: '0.58rem', color: 'rgba(255,255,255,0.45)',
-                letterSpacing: '0.08em', textTransform: 'uppercase',
-                fontFamily: "'Inter', sans-serif", marginBottom: '1px',
-              }}>
-                Total Days
+              <span className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
+                Expedition Blueprint
               </span>
-              <strong style={{
-                fontSize: '1.55rem', color: GOLD,
-                fontFamily: "'Playfair Display', serif", lineHeight: 1,
-              }}>
-                ~{totalTripDays}
-              </strong>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* ── Scrollable journey spine ── */}
-      <div style={{
-        flex: 1,
-        overflowY: 'auto',
-        padding: hasItems ? '0' : '40px 24px',
-      }}>
-        {!hasItems ? (
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '16px', opacity: 0.35 }}>🗺️</div>
-            <p style={{
-              fontSize: '0.85rem', color: 'rgba(255,255,255,0.68)', lineHeight: 1.6,
-              fontFamily: "'Inter', sans-serif", margin: 0,
-            }}>
-              Add tours and adventures from the left to begin building your expedition.
-            </p>
-          </div>
-        ) : (
-          /* Journey spine — dashed vertical line connecting cards */
-          <div style={{ position: 'relative', padding: '16px 18px 8px 46px' }}>
-
-            {/* Dashed spine line */}
-            <div style={{
-              position: 'absolute',
-              top: '28px', bottom: '28px', left: '22px',
-              width: '1px',
-              borderLeft: `1.5px dashed rgba(212,175,55,0.3)`,
-              zIndex: 0,
-            }} />
-
-            {selectedTours?.map((item, idx) => (
-              <div key={item.uid} style={{ position: 'relative', marginBottom: idx < selectedTours.length - 1 ? '20px' : '0' }}>
-                {/* Spine dot */}
-                <div style={{
-                  position: 'absolute',
-                  left: '-30px', top: '14px',
-                  width: '10px', height: '10px',
-                  borderRadius: '50%',
-                  background: item.type === 'adventure' ? '#e63946' : GOLD,
-                  border: `2px solid ${NAVY}`,
-                  boxShadow: `0 0 0 2px ${item.type === 'adventure' ? 'rgba(230,57,70,0.3)' : 'rgba(212,175,55,0.3)'}`,
-                  zIndex: 1,
-                  flexShrink: 0,
-                }} />
-
-                <MoodCard item={item} onRemove={onRemove} />
+                <h3 className="mt-1 font-serif text-lg font-normal text-white tabular-nums">
+                  {hasItems
+                    ? `${selectedTours.length} Package${selectedTours.length > 1 ? 's' : ''} Selected`
+                    : 'Your Moodboard'}
+                </h3>
               </div>
-            ))}
 
-            <p style={{
-              margin: '12px 0 4px',
-              fontSize: '0.68rem', color: 'rgba(255,255,255,0.65)',
-              fontFamily: "'Inter', sans-serif", textAlign: 'center', lineHeight: 1.5,
-            }}>
-              Hover to explore · ✕ to remove · Details opens in new tab
-            </p>
+              {hasItems && (
+                <div className="shrink-0 rounded-md border border-gold/30 bg-gold/10 px-3 py-1.5 text-center">
+                    <span className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-white/65">
+                      Total Days
+                    </span>
+                      <strong className="font-serif text-xl font-normal text-gold tabular-nums">
+                        ~{totalTripDays}
+                      </strong>
+                    </div>
+          )}
+                </div>
+      </div>
+
+          <div className="flex-1 overflow-y-auto p-5">
+            {!hasItems ? (
+              <div className="flex flex-col items-center py-8 text-center">
+                <Map className="mb-3 size-9 text-white/35" strokeWidth={1.5} aria-hidden="true" />
+                <p className="max-w-xs text-sm leading-relaxed text-white/70 text-pretty">
+                  Add tours and adventures from the package picker to begin building your expedition.
+                </p>
+                {onFocusPicker && (
+                  <button
+                    type="button"
+                    onClick={onFocusPicker}
+                    className="mt-4 rounded-lg border border-gold/50 px-4 py-2 text-xs font-semibold text-gold transition-colors duration-150 hover:bg-gold hover:text-navy cursor-pointer"
+                  >
+                    Browse Packages
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {selectedTours.map((item) => (
+                  <MoodCard key={item.uid} item={item} onRemove={onRemove} />
+                ))}
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      {/* ── Sticky footer CTA ── */}
-      <div style={{
-        padding: '14px 18px 16px',
-        borderTop: '1px solid rgba(255,255,255,0.08)',
-        background: 'rgba(255,255,255,0.03)',
-        flexShrink: 0,
-      }}>
-        {hasItems ? (
-          <>
-            <button
-              id="moodboard-cta-btn"
-              onClick={onRequestItinerary}
-              style={{
-                width: '100%',
-                padding: '13px 20px',
-                background: GOLD,
-                color: NAVY,
-                border: 'none',
-                borderRadius: '4px',
-                fontFamily: "'Inter', sans-serif",
-                fontSize: '0.78rem',
-                fontWeight: '800',
-                letterSpacing: '1.4px',
-                textTransform: 'uppercase',
-                cursor: 'pointer',
-                transition: 'opacity 0.2s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.opacity = '0.88'; }}
-              onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-              </svg>
-              Request Custom Itinerary
-            </button>
-            <p style={{
-              margin: '9px 0 0', textAlign: 'center',
-              fontSize: '0.66rem', color: 'rgba(255,255,255,0.68)',
-              fontFamily: "'Inter', sans-serif", lineHeight: 1.4,
-            }}>
-              Our experts respond within 24 hours.
-            </p>
-          </>
-        ) : (
-          <p style={{
-            margin: 0, textAlign: 'center',
-            fontSize: '0.76rem', color: 'rgba(255,255,255,0.65)',
-            fontFamily: "'Inter', sans-serif",
-          }}>
-            Select packages to unlock your custom itinerary request.
-          </p>
-        )}
-      </div>
-    </div>
-  );
+          <div className="border-t border-white/10 bg-white/[0.03] p-4">
+            {hasItems ? (
+              <>
+                <button
+                  type="button"
+                  id="moodboard-cta-btn"
+                  onClick={onRequestItinerary}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-gold px-5 py-3 font-sans text-xs font-bold uppercase tracking-[0.15em] text-navy transition-opacity duration-150 hover:opacity-90 cursor-pointer"
+                >
+                  <MessageSquare className="size-4" aria-hidden="true" />
+                  Request Custom Itinerary
+                </button>
+                <p className="mt-2 text-center text-xs text-white/65">
+                  Our experts respond within 24 hours.
+                </p>
+              </>
+            ) : (
+              <p className="text-center text-xs text-white/65">
+                Select packages to unlock your custom itinerary request.
+              </p>
+            )}
+          </div>
+        </aside>
+        );
 }
 
-export default VisualMoodboard;
+        export default VisualMoodboard;

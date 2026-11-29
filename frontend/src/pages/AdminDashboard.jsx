@@ -1,46 +1,92 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import '../App.css';
+import { Accordion } from '@base-ui/react/accordion';
+import {
+  Check,
+  ChevronDown,
+  LogOut,
+  Plus,
+  RefreshCw,
+  X,
+} from 'lucide-react';
+import { AlertDialog } from '../components/ui/AlertDialog';
+import { Skeleton } from '../components/ui/Skeleton';
+import { cn } from '../lib/cn';
 
 const EMPTY_DAY = { day: '', title: '', description: '' };
 
 const EMPTY_TOUR = {
-  title: '', destination: 'Nepal', duration: '',
+  title: '',
+  destination: 'Nepal',
+  duration: '',
   experienceTheme: [],
   subTheme: [],
   travelStyle: [],
   season: [],
   location: '',
-  // price is now a nested object matching the PriceSchema in backend_tour.js
   price: { amount: '', displayType: 'starting_from' },
   localPrice: '',
-  difficulty: 'Moderate', description: '', 
-  cardImage: '', heroImage: '', galleryImages: [],
-  includedRaw: '', excludedRaw: '', itinerary: []
+  difficulty: 'Moderate',
+  description: '',
+  cardImage: '',
+  heroImage: '',
+  galleryImages: [],
+  includedRaw: '',
+  excludedRaw: '',
+  itinerary: [],
 };
 
 const EMPTY_ADVENTURE = {
-  title: '', location: '', sportType: '', duration: '', price: '', localPrice: '', minAge: '16+',
-  intensity: 'Moderate', description: '', 
-  cardImage: '', heroImage: '', galleryImages: [],
-  includedRaw: '', excludedRaw: '', itinerary: []
+  title: '',
+  location: '',
+  sportType: '',
+  duration: '',
+  price: '',
+  localPrice: '',
+  minAge: '16+',
+  intensity: 'Moderate',
+  description: '',
+  cardImage: '',
+  heroImage: '',
+  galleryImages: [],
+  includedRaw: '',
+  excludedRaw: '',
+  itinerary: [],
 };
 
 const EMPTY_GALLERY = {
-  title: '', country: 'Nepal', location: '', category: 'Scenic Views', mediaType: 'image', mediaUrl: ''
+  title: '',
+  country: 'Nepal',
+  location: '',
+  category: 'Scenic Views',
+  mediaType: 'image',
+  mediaUrl: '',
+};
+
+const INQUIRY_STATUS_STYLE = {
+  new: 'border-l-lapis',
+  contacted: 'border-l-amber-500',
+  converted: 'border-l-emerald-500',
+  closed: 'border-l-slate-400',
+};
+
+const INQUIRY_DOT_STYLE = {
+  new: 'bg-lapis',
+  contacted: 'bg-amber-500',
+  converted: 'bg-emerald-500',
+  closed: 'bg-slate-400',
 };
 
 function AdminDashboard() {
   const [tab, setTab] = useState('tours');
   const navigate = useNavigate();
 
-  // ─── LOGOUT ───
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     localStorage.removeItem('samye_admin_token');
     navigate('/admin/login', { replace: true });
-  };
-  
+  }, [navigate]);
+
   const [tours, setTours] = useState([]);
   const [adventures, setAdventures] = useState([]);
   const [inquiries, setInquiries] = useState([]);
@@ -48,111 +94,167 @@ function AdminDashboard() {
   const [leads, setLeads] = useState([]);
   const [loadingLeads, setLoadingLeads] = useState(false);
 
-  // Unified Form State
   const [formData, setFormData] = useState(EMPTY_TOUR);
-  const [editingId, setEditingId] = useState(null); 
+  const [editingId, setEditingId] = useState(null);
   const [submitStatus, setSubmitStatus] = useState(null);
+  const [formError, setFormError] = useState('');
+  const [uploadError, setUploadError] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
 
   const [loadingInquiries, setLoadingInquiries] = useState(false);
-  const [expandedInquiry, setExpandedInquiry] = useState(null);
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
-  // ─── DATA FETCHING ───
-  useEffect(() => { 
-    fetchTours(); 
-    fetchAdventures();
-    fetchGalleries();
-  }, []);
+  const authHeaders = useCallback(
+    () => ({
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('samye_admin_token') || ''}`,
+      },
+    }),
+    []
+  );
+
+  const fetchTours = useCallback(
+    () =>
+      axios
+        .get(`${import.meta.env.VITE_API_URL}/api/tours`)
+        .then((r) => setTours(Array.isArray(r.data) ? r.data : []))
+        .catch(console.error),
+    []
+  );
+
+  const fetchAdventures = useCallback(
+    () =>
+      axios
+        .get(`${import.meta.env.VITE_API_URL}/api/adventures`)
+        .then((r) => setAdventures(Array.isArray(r.data) ? r.data : []))
+        .catch(console.error),
+    []
+  );
+
+  const fetchGalleries = useCallback(
+    () =>
+      axios
+        .get(`${import.meta.env.VITE_API_URL}/api/gallery`)
+        .then((r) => setGalleries(Array.isArray(r.data) ? r.data : []))
+        .catch(console.error),
+    []
+  );
+
+  const fetchInquiries = useCallback(() => {
+    setLoadingInquiries(true);
+    axios
+      .get(`${import.meta.env.VITE_API_URL}/api/inquiries`, authHeaders())
+      .then((r) => setInquiries(Array.isArray(r.data) ? r.data : []))
+      .catch(console.error)
+      .finally(() => setLoadingInquiries(false));
+  }, [authHeaders]);
+
+  const fetchLeads = useCallback(() => {
+    setLoadingLeads(true);
+    axios
+      .get(`${import.meta.env.VITE_API_URL}/api/leads`, authHeaders())
+      .then((r) => setLeads(Array.isArray(r.data) ? r.data : []))
+      .catch(console.error)
+      .finally(() => setLoadingLeads(false));
+  }, [authHeaders]);
 
   useEffect(() => {
-    if (tab === 'inquiries' && inquiries.length === 0) fetchInquiries();
-  }, [tab]);
+    fetchTours();
+    fetchAdventures();
+    fetchGalleries();
+  }, [fetchTours, fetchAdventures, fetchGalleries]);
 
-  // ── AUTH HELPER ── reads token from localStorage for protected calls
-  const authHeaders = () => ({
-    headers: { Authorization: `Bearer ${localStorage.getItem('samye_admin_token') || ''}` }
-  });
-
-  const fetchTours      = () => axios.get(`${import.meta.env.VITE_API_URL}/api/tours`).then(r => setTours(r.data)).catch(console.error);
-  const fetchAdventures = () => axios.get(`${import.meta.env.VITE_API_URL}/api/adventures`).then(r => setAdventures(r.data)).catch(console.error);
-  const fetchGalleries  = () => axios.get(`${import.meta.env.VITE_API_URL}/api/gallery`).then(r => setGalleries(r.data)).catch(console.error);
-
-  const fetchInquiries = () => {
-    setLoadingInquiries(true);
-    axios.get(`${import.meta.env.VITE_API_URL}/api/inquiries`, authHeaders())
-      .then(r => setInquiries(r.data))
-      .catch(console.error).finally(() => setLoadingInquiries(false));
-  };
-
-  const fetchLeads = () => {
-    setLoadingLeads(true);
-    axios.get(`${import.meta.env.VITE_API_URL}/api/leads`, authHeaders())
-      .then(r => setLeads(r.data))
-      .catch(console.error).finally(() => setLoadingLeads(false));
-  };
-
-  // ─── TAB & EDIT MANAGEMENT ───
   const handleTabSwitch = (newTab) => {
     setTab(newTab);
     setEditingId(null);
     setSubmitStatus(null);
+    setFormError('');
+    setUploadError('');
     if (newTab === 'tours') setFormData(EMPTY_TOUR);
     if (newTab === 'adventures') setFormData(EMPTY_ADVENTURE);
     if (newTab === 'gallery') setFormData(EMPTY_GALLERY);
+    if (newTab === 'inquiries' && inquiries.length === 0) fetchInquiries();
+    if (newTab === 'leads' && leads.length === 0) fetchLeads();
   };
 
   const handleEdit = (item) => {
     setEditingId(item._id);
-    // Unpack nested price for the form fields
-    const priceObj = item.price && typeof item.price === 'object'
-      ? { amount: item.price.amount ?? '', displayType: item.price.displayType ?? 'starting_from' }
-      : { amount: item.price ?? '', displayType: 'starting_from' }; // backwards-compat old docs
+    setFormError('');
+    setUploadError('');
+    const priceObj =
+      item.price && typeof item.price === 'object'
+        ? {
+          amount: item.price.amount ?? '',
+          displayType: item.price.displayType ?? 'starting_from',
+        }
+        : { amount: item.price ?? '', displayType: 'starting_from' };
     setFormData({
       ...item,
       price: priceObj,
       includedRaw: item.included?.join(', ') || '',
-      excludedRaw:  item.excluded?.join(', ')  || ''
+      excludedRaw: item.excluded?.join(', ') || '',
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const cancelEdit = () => {
     setEditingId(null);
+    setFormError('');
+    setUploadError('');
     if (tab === 'tours') setFormData(EMPTY_TOUR);
     else if (tab === 'adventures') setFormData(EMPTY_ADVENTURE);
     else if (tab === 'gallery') setFormData(EMPTY_GALLERY);
   };
 
-  // ─── FORM HANDLERS ───
-  const handleChange = e => setFormData(f => ({ ...f, [e.target.name]: e.target.value }));
-  
+  const handleChange = (e) =>
+    setFormData((f) => ({ ...f, [e.target.name]: e.target.value }));
+
   const handleCheckboxChange = (e, field) => {
     const value = e.target.value;
-    setFormData(f => {
+    setFormData((f) => {
       const currentArray = f[field] || [];
       if (e.target.checked) return { ...f, [field]: [...currentArray, value] };
-      return { ...f, [field]: currentArray.filter(v => v !== value) };
+      return { ...f, [field]: currentArray.filter((v) => v !== value) };
     });
   };
 
-  const addDay = () => setFormData(f => ({ ...f, itinerary: [...f.itinerary, { ...EMPTY_DAY, day: f.itinerary.length + 1 }] }));
-  const updateDay = (index, field, value) => setFormData(f => ({ ...f, itinerary: f.itinerary.map((d, i) => i === index ? { ...d, [field]: value } : d) }));
-  const removeDay = (index) => setFormData(f => ({ ...f, itinerary: f.itinerary.filter((_, i) => i !== index).map((d, i) => ({ ...d, day: i + 1 })) }));
+  const addDay = () =>
+    setFormData((f) => ({
+      ...f,
+      itinerary: [...f.itinerary, { ...EMPTY_DAY, day: f.itinerary.length + 1 }],
+    }));
 
-  // ─── CLOUDINARY MEDIA UPLOAD LOGIC ───
+  const updateDay = (index, field, value) =>
+    setFormData((f) => ({
+      ...f,
+      itinerary: f.itinerary.map((d, i) =>
+        i === index ? { ...d, [field]: value } : d
+      ),
+    }));
+
+  const removeDay = (index) =>
+    setFormData((f) => ({
+      ...f,
+      itinerary: f.itinerary
+        .filter((_, i) => i !== index)
+        .map((d, i) => ({ ...d, day: i + 1 })),
+    }));
+
   const uploadSingleMediaToCloud = async (file) => {
     const uploadData = new FormData();
-    uploadData.append('image', file); // We use 'image' here so it matches the backend multer setup, Cloudinary auto-detects video
-    
-    // Make sure we attach both the multipart content type and the JWT token
+    uploadData.append('image', file);
     const token = localStorage.getItem('samye_admin_token') || '';
-    
-    const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/upload`, uploadData, { 
-        headers: { 
-            'Content-Type': 'multipart/form-data',
-            'Authorization': `Bearer ${token}`
-        } 
-    });
+    const response = await axios.post(
+      `${import.meta.env.VITE_API_URL}/api/upload`,
+      uploadData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
     return response.data.imageUrl;
   };
 
@@ -160,15 +262,17 @@ function AdminDashboard() {
     const file = e.target.files[0];
     if (!file) return;
     setUploadingImage(true);
+    setUploadError('');
     try {
       const url = await uploadSingleMediaToCloud(file);
-      setFormData(f => ({ ...f, [fieldName]: url }));
+      setFormData((f) => ({ ...f, [fieldName]: url }));
     } catch (err) {
       if (err.response?.status === 401) {
-        alert('Session expired. Please log in again to upload media.');
         handleLogout();
       } else {
-        alert(`Failed to upload ${fieldName}. Ensure video files aren't too massive.`);
+        setUploadError(
+          `Failed to upload ${fieldName}. Ensure the file format and size are supported.`
+        );
       }
       console.error(err);
     } finally {
@@ -180,18 +284,21 @@ function AdminDashboard() {
     const files = Array.from(e.target.files);
     if (!files.length) return;
     setUploadingImage(true);
+    setUploadError('');
     try {
-      // Each of these explicitly uses uploadSingleMediaToCloud which attaches the Bearer token
-      const uploadPromises = files.map(file => uploadSingleMediaToCloud(file));
-      const urls = await Promise.all(uploadPromises);
-      setFormData(f => ({ ...f, galleryImages: [...(f.galleryImages || []), ...urls] }));
+      const urls = await Promise.all(
+        files.map((file) => uploadSingleMediaToCloud(file))
+      );
+      setFormData((f) => ({
+        ...f,
+        galleryImages: [...(f.galleryImages || []), ...urls],
+      }));
     } catch (err) {
       if (err.response?.status === 401) {
-        alert('Session expired. Please log in again to upload media.');
         handleLogout();
       } else {
         const errMsg = err.response?.data?.message || err.message || 'Unknown error';
-        alert(`Batch image upload failed (${err.response?.status || 'Error'}): ${errMsg}. Please ensure your session is active.`);
+        setUploadError(`Batch image upload failed: ${errMsg}`);
       }
       console.error('[Gallery Upload Error]:', err);
     } finally {
@@ -200,46 +307,57 @@ function AdminDashboard() {
   };
 
   const removeGalleryImage = (indexToRemove) => {
-    setFormData(f => ({
+    setFormData((f) => ({
       ...f,
-      galleryImages: f.galleryImages.filter((_, index) => index !== indexToRemove)
+      galleryImages: f.galleryImages.filter((_, index) => index !== indexToRemove),
     }));
   };
 
-  // ─── SUBMIT HANDLER ───
-  const handleSubmit = e => {
+  const handleSubmit = (e) => {
     e.preventDefault();
+    setFormError('');
+    setSubmitStatus(null);
 
     if (tab === 'gallery') {
-        if (!formData.mediaUrl) {
-            alert("Please upload the media file before saving.");
-            return;
-        }
-        axios.post(`${import.meta.env.VITE_API_URL}/api/gallery`, formData, authHeaders())
-            .then(() => {
-                setSubmitStatus('success');
-                fetchGalleries();
-                setFormData(EMPTY_GALLERY);
-                setTimeout(() => setSubmitStatus(null), 4000);
-            })
-            .catch(err => { console.error(err); setSubmitStatus('error'); });
+      if (!formData.mediaUrl) {
+        setFormError('Please upload a media file before publishing.');
         return;
+      }
+      axios
+        .post(`${import.meta.env.VITE_API_URL}/api/gallery`, formData, authHeaders())
+        .then(() => {
+          setSubmitStatus('success');
+          fetchGalleries();
+          setFormData(EMPTY_GALLERY);
+          setTimeout(() => setSubmitStatus(null), 4000);
+        })
+        .catch((err) => {
+          console.error(err);
+          setSubmitStatus('error');
+          setFormError(err.response?.data?.message || 'Failed to save gallery asset.');
+        });
+      return;
     }
-    
+
     if (!formData.cardImage || !formData.heroImage) {
-        alert("Please upload both a Card Image and a Hero Image before saving.");
-        return;
+      setFormError('Please upload both a Card Image and a Hero Image before saving.');
+      return;
     }
 
     const payload = {
       ...formData,
-      // Ensure price is a proper nested object before sending
       price: {
-        amount:      Number(formData.price?.amount) || 0,
-        displayType: formData.price?.displayType   || 'starting_from',
+        amount: Number(formData.price?.amount) || 0,
+        displayType: formData.price?.displayType || 'starting_from',
       },
-      included: formData.includedRaw.split(',').map(s => s.trim()).filter(Boolean),
-      excluded: formData.excludedRaw.split(',').map(s => s.trim()).filter(Boolean),
+      included: formData.includedRaw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      excluded: formData.excludedRaw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
     };
     delete payload.includedRaw;
     delete payload.excludedRaw;
@@ -247,374 +365,705 @@ function AdminDashboard() {
     const endpoint = `${import.meta.env.VITE_API_URL}/api/${tab}`;
     const request = editingId
       ? axios.put(`${endpoint}/${editingId}`, payload, authHeaders())
-      : axios.post(endpoint, payload, authHeaders());                 
+      : axios.post(endpoint, payload, authHeaders());
 
-    request.then(() => {
+    request
+      .then(() => {
         setSubmitStatus('success');
         tab === 'tours' ? fetchTours() : fetchAdventures();
         cancelEdit();
         setTimeout(() => setSubmitStatus(null), 4000);
       })
-      .catch(err => { 
-        console.error('[Submit Error]:', err); 
+      .catch((err) => {
+        console.error('[Submit Error]:', err);
         setSubmitStatus('error');
         const errMsg = err.response?.data?.message || err.message;
-        alert(`Failed to save package (${err.response?.status || 'Error'}): ${errMsg}.`);
+        setFormError(`Failed to save package: ${errMsg}`);
       });
   };
 
-  const handleDelete = (id) => {
-    if (!window.confirm(`Delete this item? Cannot be undone.`)) return;
-    axios.delete(`${import.meta.env.VITE_API_URL}/api/${tab}/${id}`, authHeaders())
+  const confirmDelete = () => {
+    if (!deleteTargetId) return;
+    setDeleting(true);
+    axios
+      .delete(
+        `${import.meta.env.VITE_API_URL}/api/${tab}/${deleteTargetId}`,
+        authHeaders()
+      )
       .then(() => {
-          if (tab === 'tours') fetchTours();
-          else if (tab === 'adventures') fetchAdventures();
-          else fetchGalleries();
+        if (tab === 'tours') fetchTours();
+        else if (tab === 'adventures') fetchAdventures();
+        else fetchGalleries();
+        setDeleteTargetId(null);
       })
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => setDeleting(false));
   };
 
   const updateInquiryStatus = (id, status) => {
-    axios.patch(`${import.meta.env.VITE_API_URL}/api/inquiries/${id}`, { status }, authHeaders())
-      .then(() => fetchInquiries()).catch(console.error);
+    axios
+      .patch(
+        `${import.meta.env.VITE_API_URL}/api/inquiries/${id}`,
+        { status },
+        authHeaders()
+      )
+      .then(() => fetchInquiries())
+      .catch(console.error);
   };
 
-  const activeData = tab === 'tours' ? tours : tab === 'adventures' ? adventures : galleries;
+  const activeData =
+    tab === 'tours' ? tours : tab === 'adventures' ? adventures : galleries;
   const isTour = tab === 'tours';
+  const newInquiryCount = inquiries.filter((i) => i.status === 'new').length;
 
   return (
-    <div className="admin-layout">
-
-      <aside className="admin-sidebar">
-        <div className="admin-sidebar-brand">
-          <span className="admin-sidebar-logo">Samye</span>
-          <span className="admin-sidebar-sub">Admin Panel</span>
+    <div className="flex min-h-dvh flex-col bg-cream lg:flex-row">
+      {/* Sidebar */}
+      <aside className="flex w-full shrink-0 flex-col bg-navy py-6 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-64">
+        <div className="mb-5 border-b border-white/10 px-6 pb-5">
+          <span className="block font-serif text-xl font-normal text-white">Samye</span>
+          <span className="font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">Admin Panel</span>
         </div>
-        <nav className="admin-sidebar-nav">
-          <span className={`admin-nav-item ${tab === 'tours'      ? 'active' : ''}`} onClick={() => handleTabSwitch('tours')}>Tours</span>
-          <span className={`admin-nav-item ${tab === 'adventures' ? 'active' : ''}`} onClick={() => handleTabSwitch('adventures')}>Adventures</span>
-          <span className={`admin-nav-item ${tab === 'gallery'    ? 'active' : ''}`} onClick={() => handleTabSwitch('gallery')}>Media Gallery</span>
-          <span className={`admin-nav-item ${tab === 'inquiries'  ? 'active' : ''}`} onClick={() => handleTabSwitch('inquiries')}>Inquiries
-            {inquiries.filter(i => i.status === 'new').length > 0 && (
-              <span className="admin-badge">{inquiries.filter(i => i.status === 'new').length}</span>
-            )}
-          </span>
-          <span
-            className={`admin-nav-item ${tab === 'leads' ? 'active' : ''}`}
-            onClick={() => { handleTabSwitch('leads'); fetchLeads(); }}
+
+        <nav aria-label="Admin sections" className="flex flex-wrap gap-1 px-3 lg:flex-col">
+          {[
+            { id: 'tours', label: 'Tours' },
+            { id: 'adventures', label: 'Adventures' },
+            { id: 'gallery', label: 'Media Gallery' },
+            { id: 'inquiries', label: 'Inquiries', badge: newInquiryCount, badgeTone: 'bg-crimson text-white' },
+            { id: 'leads', label: 'Leads', badge: leads.length, badgeTone: 'bg-gold text-navy' },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleTabSwitch(item.id)}
+              className={cn(
+                'flex items-center justify-between rounded-lg px-4 py-2.5 text-left text-sm font-medium transition-colors duration-150 cursor-pointer',
+                tab === item.id
+                  ? 'bg-lapis text-white'
+                  : 'text-white/70 hover:bg-white/10 hover:text-white'
+              )}
+            >
+              <span>{item.label}</span>
+              {item.badge > 0 && (
+                <span
+                  className={cn(
+                    'ml-2 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums',
+                    item.badgeTone
+                  )}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          ))}
+
+          <Link
+            to="/"
+            className="rounded-lg px-4 py-2.5 text-sm font-medium text-white/70 no-underline transition-colors duration-150 hover:bg-white/10 hover:text-white"
           >
-            Leads
-            {leads.length > 0 && (
-              <span className="admin-badge" style={{ background: '#e8b84b', color: '#1a1208' }}>{leads.length}</span>
-            )}
-          </span>
-          <Link to="/" className="admin-nav-item">View Live Site</Link>
+            View Live Site
+          </Link>
         </nav>
 
-        {/* Logout — bottom of sidebar */}
-        <div style={{ padding: '16px 20px', marginTop: 'auto', borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+        <div className="mt-6 border-t border-white/10 px-5 pt-4 lg:mt-auto">
           <button
+            type="button"
             onClick={handleLogout}
-            style={{
-              width: '100%',
-              padding: '10px 16px',
-              background: 'rgba(230,57,70,0.12)',
-              color: '#e63946',
-              border: '1px solid rgba(230,57,70,0.22)',
-              borderRadius: '6px',
-              fontSize: '0.85rem',
-              fontWeight: '600',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              transition: 'background 0.2s ease',
-              fontFamily: "'Inter', 'Lato', sans-serif",
-            }}
-            onMouseOver={e => e.currentTarget.style.background = 'rgba(230,57,70,0.22)'}
-            onMouseOut={e  => e.currentTarget.style.background = 'rgba(230,57,70,0.12)'}
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-crimson/35 bg-crimson/15 px-4 py-2.5 text-sm font-semibold text-red-200 transition-colors duration-150 hover:bg-crimson hover:text-white cursor-pointer"
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-              <polyline points="16 17 21 12 16 7"/>
-              <line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
+            <LogOut className="size-4" aria-hidden="true" />
             Logout
           </button>
         </div>
       </aside>
 
-      <main className="admin-main">
-
-        {/* ─── TOURS / ADVENTURES TAB ─── */}
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto p-6 lg:p-10">
         {(tab === 'tours' || tab === 'adventures') && (
-          <>
-            <div className="admin-page-header">
-              <div>
-                <h1 className="admin-page-title">{isTour ? 'Tour' : 'Adventure'} Management</h1>
-                <p className="admin-page-subtitle">Add, edit, and remove {tab}</p>
-              </div>
+          <div className="space-y-8">
+            <div className="border-b border-sand pb-5">
+                <h1 className="font-serif text-3xl font-normal text-navy text-balance">
+                  {isTour ? 'Tour' : 'Adventure'} Management
+                </h1>
+                <p className="mt-1 text-sm text-muted-ink">
+                  Add, edit, and remove {tab}.
+                </p>
             </div>
 
-            <div className="admin-card">
-              <div className="admin-card-header">
-                <h2 className="admin-card-title">{editingId ? 'Edit' : 'Add New'} {isTour ? 'Package' : 'Adventure'}</h2>
-                {editingId && <button type="button" onClick={cancelEdit} className="admin-refresh-btn">Cancel Edit</button>}
+            <div className="overflow-hidden rounded-xl border border-sand bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-sand px-6 py-4">
+                  <h2 className="font-serif text-lg font-normal text-navy">
+                    {editingId ? 'Edit' : 'Add New'} {isTour ? 'Package' : 'Adventure'}
+                  </h2>
+                  {editingId && (
+                    <button
+                      type="button"
+                      onClick={cancelEdit}
+                      className="rounded-md border border-sand px-3 py-1.5 text-xs font-semibold text-slate-ink hover:border-lapis hover:text-lapis cursor-pointer"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
               </div>
 
-              {submitStatus === 'success' && <div className="admin-alert success">✓ Successfully saved!</div>}
-              {submitStatus === 'error' && <div className="admin-alert error">✗ Failed to save. Check the console.</div>}
-
-              <form onSubmit={handleSubmit} className="admin-form">
-                
-                <div className="admin-form-group">
-                  <label className="admin-label">Title</label>
-                  <input name="title" value={formData.title} onChange={handleChange} required className="admin-input" />
+              <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-5 p-6 md:grid-cols-2">
+                <div className="space-y-1.5">
+                    <label htmlFor="admin-title" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Title
+                    </label>
+                    <input
+                      id="admin-title"
+                      name="title"
+                      value={formData.title}
+                      onChange={handleChange}
+                      required
+                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                    />
                 </div>
 
                 {isTour ? (
                   <>
-                    <div className="admin-form-group">
-                      <label className="admin-label">Destination</label>
-                      <select name="destination" value={formData.destination || ''} onChange={handleChange} className="admin-input">
-                        <option>Nepal</option><option>Tibet</option><option>India</option>
-                      </select>
+                    <div className="space-y-1.5">
+                        <label htmlFor="admin-destination" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          Destination
+                        </label>
+                        <select
+                          id="admin-destination"
+                          name="destination"
+                          value={formData.destination || ''}
+                          onChange={handleChange}
+                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                        >
+                          <option>Nepal</option>
+                          <option>Tibet</option>
+                          <option>India</option>
+                        </select>
                     </div>
 
-                    {/* ── New Taxonomy Fields ── */}
-                    <div className="admin-form-group">
-                      <label className="admin-label">Location / Region</label>
-                      <input name="location" value={formData.location || ''} onChange={handleChange} placeholder="e.g. Annapurna Region" className="admin-input" />
+                    <div className="space-y-1.5">
+                        <label htmlFor="admin-location" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          Location / Region
+                        </label>
+                        <input
+                          id="admin-location"
+                          name="location"
+                          value={formData.location || ''}
+                          onChange={handleChange}
+                          placeholder="e.g. Annapurna Region"
+                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                        />
                     </div>
 
-                    <div className="admin-form-group">
-                      <label className="admin-label">Experience Themes</label>
-                      <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', padding: '8px 0' }}>
-                        {['Adventure & Active', 'Nature & Discovery', 'Culture & Lifestyle', 'Leisure & Scenic'].map(t => (
-                          <label key={t} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.9rem' }}>
-                            <input type="checkbox" value={t} checked={(formData.experienceTheme || []).includes(t)} onChange={(e) => handleCheckboxChange(e, 'experienceTheme')} />
-                            {t}
-                          </label>
-                        ))}
-                      </div>
+                    <div className="space-y-1.5">
+                        <label htmlFor="admin-difficulty" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          Difficulty
+                        </label>
+                        <select
+                          id="admin-difficulty"
+                          name="difficulty"
+                          value={formData.difficulty || ''}
+                          onChange={handleChange}
+                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                        >
+                          <option>Easy</option>
+                          <option>Moderate</option>
+                          <option>Hard</option>
+                          <option>Challenging</option>
+                        </select>
                     </div>
 
-                    <div className="admin-form-group">
-                      <label className="admin-label">Sub-Themes</label>
-                      <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', padding: '8px 0' }}>
-                        {['Walking and Hiking Vacations', 'Adventure Vacations', 'Wildlife Vacations', 'Leisure Vacations', 'Cultural Vacations', 'Foodie Vacations'].map(t => (
-                          <label key={t} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.9rem' }}>
-                            <input type="checkbox" value={t} checked={(formData.subTheme || []).includes(t)} onChange={(e) => handleCheckboxChange(e, 'subTheme')} />
-                            {t}
-                          </label>
-                        ))}
-                      </div>
+                    <div className="space-y-1.5 md:col-span-2">
+                        <span className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          Experience Themes
+                        </span>
+                        <div className="flex flex-wrap gap-4 py-1">
+                          {[
+                            'Adventure & Active',
+                            'Nature & Discovery',
+                            'Culture & Lifestyle',
+                            'Leisure & Scenic',
+                          ].map((t) => (
+                            <label key={t} className="inline-flex items-center gap-2 text-sm text-navy cursor-pointer">
+                              <input
+                                type="checkbox"
+                                value={t}
+                                checked={(formData.experienceTheme || []).includes(t)}
+                                onChange={(e) => handleCheckboxChange(e, 'experienceTheme')}
+                              />
+                              {t}
+                            </label>
+                          ))}
+                        </div>
                     </div>
 
-                    <div className="admin-form-group">
-                      <label className="admin-label">Travel Styles</label>
-                      <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', padding: '8px 0' }}>
-                        {['All', 'Family', 'Group', 'Solo', 'Couples', 'Honeymoon', 'Anniversary', 'Tailor-Made'].map(t => (
-                          <label key={t} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.9rem' }}>
-                            <input type="checkbox" value={t} checked={(formData.travelStyle || []).includes(t)} onChange={(e) => handleCheckboxChange(e, 'travelStyle')} />
-                            {t}
-                          </label>
-                        ))}
-                      </div>
+                    <div className="space-y-1.5 md:col-span-2">
+                        <span className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          Sub-Themes
+                        </span>
+                        <div className="flex flex-wrap gap-4 py-1">
+                          {[
+                            'Walking and Hiking Vacations',
+                            'Adventure Vacations',
+                            'Wildlife Vacations',
+                            'Leisure Vacations',
+                            'Cultural Vacations',
+                            'Foodie Vacations',
+                          ].map((t) => (
+                            <label key={t} className="inline-flex items-center gap-2 text-sm text-navy cursor-pointer">
+                              <input
+                                type="checkbox"
+                                value={t}
+                                checked={(formData.subTheme || []).includes(t)}
+                                onChange={(e) => handleCheckboxChange(e, 'subTheme')}
+                              />
+                              {t}
+                            </label>
+                          ))}
+                        </div>
                     </div>
 
-                    <div className="admin-form-group">
-                      <label className="admin-label">Best Seasons</label>
-                      <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', padding: '8px 0' }}>
-                        {['Spring', 'Summer', 'Fall', 'Winter'].map(s => (
-                          <label key={s} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.9rem' }}>
-                            <input
-                              type="checkbox"
-                              value={s}
-                              checked={(formData.season || []).includes(s)}
-                              onChange={(e) => handleCheckboxChange(e, 'season')}
-                            />
-                            {s}
-                          </label>
-                        ))}
-                      </div>
+                    <div className="space-y-1.5">
+                        <span className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          Travel Styles
+                        </span>
+                        <div className="flex flex-wrap gap-3 py-1">
+                          {[
+                            'All',
+                            'Family',
+                            'Group',
+                            'Solo',
+                            'Couples',
+                            'Honeymoon',
+                            'Anniversary',
+                            'Tailor-Made',
+                          ].map((t) => (
+                            <label key={t} className="inline-flex items-center gap-1.5 text-sm text-navy cursor-pointer">
+                              <input
+                                type="checkbox"
+                                value={t}
+                                checked={(formData.travelStyle || []).includes(t)}
+                                onChange={(e) => handleCheckboxChange(e, 'travelStyle')}
+                              />
+                              {t}
+                            </label>
+                          ))}
+                        </div>
                     </div>
-                    {/* ──────────────────────── */}
-                    <div className="admin-form-group">
-                      <label className="admin-label">Difficulty</label>
-                      <select name="difficulty" value={formData.difficulty || ''} onChange={handleChange} className="admin-input">
-                        <option>Easy</option><option>Moderate</option><option>Hard</option><option>Challenging</option>
-                      </select>
+
+                    <div className="space-y-1.5">
+                        <span className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          Best Seasons
+                        </span>
+                        <div className="flex flex-wrap gap-4 py-1">
+                          {['Spring', 'Summer', 'Fall', 'Winter'].map((s) => (
+                            <label key={s} className="inline-flex items-center gap-1.5 text-sm text-navy cursor-pointer">
+                              <input
+                                type="checkbox"
+                                value={s}
+                                checked={(formData.season || []).includes(s)}
+                                onChange={(e) => handleCheckboxChange(e, 'season')}
+                              />
+                              {s}
+                            </label>
+                          ))}
+                        </div>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="admin-form-group">
-                      <label className="admin-label">Location</label>
-                      <input name="location" value={formData.location || ''} onChange={handleChange} required className="admin-input" />
+                    <div className="space-y-1.5">
+                        <label htmlFor="admin-adv-location" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          Location
+                        </label>
+                        <input
+                          id="admin-adv-location"
+                          name="location"
+                          value={formData.location || ''}
+                          onChange={handleChange}
+                          required
+                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                        />
                     </div>
-                    <div className="admin-form-group">
-                      <label className="admin-label">Sport Type</label>
-                      <input name="sportType" value={formData.sportType || ''} onChange={handleChange} required placeholder="e.g. Rafting" className="admin-input" />
+                    <div className="space-y-1.5">
+                        <label htmlFor="admin-sport-type" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          Sport Type
+                        </label>
+                        <input
+                          id="admin-sport-type"
+                          name="sportType"
+                          value={formData.sportType || ''}
+                          onChange={handleChange}
+                          required
+                          placeholder="e.g. Rafting"
+                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                        />
                     </div>
-                    <div className="admin-form-group">
-                      <label className="admin-label">Intensity</label>
-                      <select name="intensity" value={formData.intensity || ''} onChange={handleChange} className="admin-input">
-                        <option>Easy</option><option>Moderate</option><option>Intense</option><option>Extreme</option>
-                      </select>
+                    <div className="space-y-1.5">
+                        <label htmlFor="admin-intensity" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          Intensity
+                        </label>
+                        <select
+                          id="admin-intensity"
+                          name="intensity"
+                          value={formData.intensity || ''}
+                          onChange={handleChange}
+                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                        >
+                          <option>Easy</option>
+                          <option>Moderate</option>
+                          <option>Intense</option>
+                          <option>Extreme</option>
+                        </select>
                     </div>
-                    <div className="admin-form-group">
-                      <label className="admin-label">Minimum Age</label>
-                      <input name="minAge" value={formData.minAge || ''} onChange={handleChange} placeholder="e.g. 16+" className="admin-input" />
+                    <div className="space-y-1.5">
+                        <label htmlFor="admin-min-age" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          Minimum Age
+                        </label>
+                        <input
+                          id="admin-min-age"
+                          name="minAge"
+                          value={formData.minAge || ''}
+                          onChange={handleChange}
+                          placeholder="e.g. 16+"
+                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                        />
                     </div>
                   </>
                 )}
 
-                <div className="admin-form-group">
-                  <label className="admin-label">Duration</label>
-                  <input name="duration" value={formData.duration} onChange={handleChange} required placeholder="e.g. 14 Days" className="admin-input" />
+                <div className="space-y-1.5">
+                    <label htmlFor="admin-duration" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Duration
+                    </label>
+                    <input
+                      id="admin-duration"
+                      name="duration"
+                      value={formData.duration}
+                      onChange={handleChange}
+                      required
+                      placeholder="e.g. 14 Days"
+                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                    />
                 </div>
 
-                <div className="admin-form-group">
-                  <label className="admin-label">Price Amount (USD)</label>
-                  <input
-                    type="number"
-                    name="price.amount"
-                    value={formData.price?.amount ?? ''}
-                    onChange={e => setFormData(f => ({ ...f, price: { ...f.price, amount: e.target.value } }))}
-                    required
-                    placeholder="e.g. 1200"
-                    className="admin-input"
-                  />
+                <div className="space-y-1.5">
+                    <label htmlFor="admin-price-amount" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Price Amount (USD)
+                    </label>
+                    <input
+                      id="admin-price-amount"
+                      type="number"
+                      name="price.amount"
+                      value={formData.price?.amount ?? ''}
+                      onChange={(e) =>
+                        setFormData((f) => ({
+                          ...f,
+                          price: { ...f.price, amount: e.target.value },
+                        }))
+                      }
+                      required
+                      placeholder="e.g. 1200"
+                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                    />
                 </div>
 
-                <div className="admin-form-group">
-                  <label className="admin-label">Price Display Type</label>
-                  <select
-                    name="price.displayType"
-                    value={formData.price?.displayType ?? 'starting_from'}
-                    onChange={e => setFormData(f => ({ ...f, price: { ...f.price, displayType: e.target.value } }))}
-                    className="admin-input"
+                <div className="space-y-1.5">
+                    <label htmlFor="admin-price-display" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Price Display Type
+                    </label>
+                    <select
+                      id="admin-price-display"
+                      name="price.displayType"
+                      value={formData.price?.displayType ?? 'starting_from'}
+                      onChange={(e) =>
+                        setFormData((f) => ({
+                          ...f,
+                          price: { ...f.price, displayType: e.target.value },
+                        }))
+                      }
+                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                    >
+                      <option value="starting_from">Starting From (shows &quot;Starting from $X&quot;)</option>
+                      <option value="exact">Exact Price (shows &quot;$X&quot;)</option>
+                      <option value="por">Price on Request (hides amount)</option>
+                    </select>
+                </div>
+
+                <div className="space-y-1.5">
+                    <label htmlFor="admin-local-price" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Local Price (NPR)
+                    </label>
+                    <input
+                      id="admin-local-price"
+                      type="number"
+                      name="localPrice"
+                      value={formData.localPrice}
+                      onChange={handleChange}
+                      required
+                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                    />
+                </div>
+
+                <div className="space-y-1.5 md:col-span-2">
+                    <label htmlFor="admin-card-image" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Card Image (Required)
+                    </label>
+                    <input
+                      id="admin-card-image"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleSingleFileUpload(e, 'cardImage')}
+                      className="w-full rounded-lg border border-sand bg-white p-2 text-sm text-navy"
+                    />
+                    {formData.cardImage && (
+                      <img
+                        src={formData.cardImage}
+                        alt="Card Preview"
+                        className="mt-2 h-28 w-40 rounded-lg border border-sand object-cover"
+                      />
+                    )}
+                </div>
+
+                <div className="space-y-1.5 md:col-span-2">
+                    <label htmlFor="admin-hero-image" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Hero Image (Required)
+                    </label>
+                    <input
+                      id="admin-hero-image"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleSingleFileUpload(e, 'heroImage')}
+                      className="w-full rounded-lg border border-sand bg-white p-2 text-sm text-navy"
+                    />
+                    {formData.heroImage && (
+                      <img
+                        src={formData.heroImage}
+                        alt="Hero Preview"
+                        className="mt-2 max-h-48 w-full rounded-lg border border-sand object-cover"
+                      />
+                    )}
+                </div>
+
+                <div className="space-y-1.5 md:col-span-2">
+                    <label htmlFor="admin-gallery-upload" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Gallery Images (Select up to 10)
+                    </label>
+                    <input
+                      id="admin-gallery-upload"
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleGalleryUpload}
+                      className="w-full rounded-lg border border-sand bg-white p-2 text-sm text-navy"
+                    />
+                    {uploadingImage && (
+                      <p className="text-xs text-muted-ink">Uploading images to Cloudinary...</p>
+                    )}
+                    {uploadError && (
+                      <p className="text-xs font-semibold text-crimson">{uploadError}</p>
+                    )}
+
+                    {formData.galleryImages?.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-2.5">
+                        {formData.galleryImages.map((url, index) => (
+                          <div key={url + index} className="relative">
+                            <img
+                              src={url}
+                              alt={`Gallery ${index + 1}`}
+                              className="size-24 rounded-lg border border-sand object-cover"
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Remove gallery image ${index + 1}`}
+                              onClick={() => removeGalleryImage(index)}
+                              className="absolute top-1.5 right-1.5 inline-flex size-6 items-center justify-center rounded-full bg-crimson text-white shadow-xs hover:bg-red-700 cursor-pointer"
+                            >
+                              <X className="size-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                </div>
+
+                <div className="space-y-1.5 md:col-span-2">
+                    <label htmlFor="admin-desc" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Description
+                    </label>
+                    <textarea
+                      id="admin-desc"
+                      name="description"
+                      value={formData.description}
+                      onChange={handleChange}
+                      required
+                      rows={3}
+                      className="w-full resize-y rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                    />
+                </div>
+
+                <div className="space-y-1.5 md:col-span-2">
+                    <label htmlFor="admin-included" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Included (comma-separated)
+                    </label>
+                    <input
+                      id="admin-included"
+                      name="includedRaw"
+                      value={formData.includedRaw}
+                      onChange={handleChange}
+                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                    />
+                </div>
+
+                <div className="space-y-1.5 md:col-span-2">
+                    <label htmlFor="admin-excluded" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Excluded (comma-separated)
+                    </label>
+                    <input
+                      id="admin-excluded"
+                      name="excludedRaw"
+                      value={formData.excludedRaw}
+                      onChange={handleChange}
+                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                    />
+                </div>
+
+                <div className="space-y-3 md:col-span-2">
+                    <span className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Itinerary Phases
+                    </span>
+                    {formData.itinerary.map((day, index) => (
+                      <div
+                        key={index}
+                        className="grid grid-cols-1 items-start gap-3 rounded-lg border border-sand bg-ivory p-3 sm:grid-cols-[auto_1fr_1.4fr_auto]"
+                      >
+                        <span className="inline-flex items-center justify-center rounded-full bg-lapis px-3 py-1.5 text-xs font-bold text-white tabular-nums">
+                          {isTour ? 'Day' : 'Phase'} {day.day}
+                        </span>
+                        <input
+                          placeholder="Title"
+                          value={day.title}
+                          onChange={(e) => updateDay(index, 'title', e.target.value)}
+                          required
+                          className="w-full rounded-lg border border-sand bg-white px-3 py-2 text-sm text-navy"
+                        />
+                        <textarea
+                          placeholder="Details..."
+                          value={day.description}
+                          onChange={(e) => updateDay(index, 'description', e.target.value)}
+                          rows={2}
+                          className="w-full rounded-lg border border-sand bg-white px-3 py-2 text-sm text-navy"
+                        />
+                        <button
+                          type="button"
+                          aria-label={`Remove ${isTour ? 'Day' : 'Phase'} ${day.day}`}
+                          onClick={() => removeDay(index)}
+                          className="inline-flex size-8 items-center justify-center rounded-md border border-crimson/25 bg-red-50 text-crimson hover:bg-crimson hover:text-white cursor-pointer"
+                        >
+                          <X className="size-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={addDay}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-lapis bg-lapis/5 px-4 py-2 text-xs font-bold text-lapis hover:bg-lapis/10 cursor-pointer"
+                    >
+                      <Plus className="size-3.5" aria-hidden="true" />
+                      Add {isTour ? 'Day' : 'Phase'}
+                    </button>
+                </div>
+
+                <div className="space-y-3 md:col-span-2">
+                  {submitStatus === 'success' && (
+                    <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+                      <Check className="size-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                      Successfully saved!
+                    </div>
+                  )}
+                  {(submitStatus === 'error' || formError) && (
+                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-crimson">
+                      <X className="size-4 shrink-0" aria-hidden="true" />
+                      {formError || 'Failed to save. Check the console.'}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={uploadingImage}
+                    className="w-full rounded-lg bg-lapis py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-lapis-hover disabled:opacity-60 cursor-pointer"
                   >
-                    <option value="starting_from">Starting From (shows "Starting from $X")</option>
-                    <option value="exact">Exact Price (shows "$X")</option>
-                    <option value="por">Price on Request (hides amount)</option>
-                  </select>
-                </div>
-
-                <div className="admin-form-group">
-                  <label className="admin-label">Local Price (NPR)</label>
-                  <input type="number" name="localPrice" value={formData.localPrice} onChange={handleChange} required className="admin-input" />
-                </div>
-
-                <div className="admin-form-group admin-form-full">
-                  <label className="admin-label">Card Image (Required)</label>
-                  <input type="file" accept="image/*" onChange={(e) => handleSingleFileUpload(e, 'cardImage')} className="admin-input" style={{ padding: '8px' }} />
-                  {formData.cardImage && (
-                    <img src={formData.cardImage} alt="Card Preview" style={{ width: '150px', marginTop: '10px', borderRadius: '8px', objectFit: 'cover' }} />
-                  )}
-                </div>
-
-                <div className="admin-form-group admin-form-full">
-                  <label className="admin-label">Hero Image (Required)</label>
-                  <input type="file" accept="image/*" onChange={(e) => handleSingleFileUpload(e, 'heroImage')} className="admin-input" style={{ padding: '8px' }} />
-                  {formData.heroImage && (
-                    <img src={formData.heroImage} alt="Hero Preview" style={{ width: '100%', maxHeight: '200px', marginTop: '10px', borderRadius: '8px', objectFit: 'cover' }} />
-                  )}
-                </div>
-
-                <div className="admin-form-group admin-form-full">
-                  <label className="admin-label">Gallery Images (Select up to 10)</label>
-                  <input type="file" accept="image/*" multiple onChange={handleGalleryUpload} className="admin-input" style={{ padding: '8px' }} />
-                  {uploadingImage && <p className="admin-label-hint">Uploading images to Cloudinary...</p>}
-                  
-                  {formData.galleryImages?.length > 0 && (
-                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '10px' }}>
-                      {formData.galleryImages.map((url, index) => (
-                        <div key={index} style={{ position: 'relative' }}>
-                          <img src={url} alt={`Gallery ${index}`} style={{ width: '100px', height: '100px', borderRadius: '8px', objectFit: 'cover' }} />
-                          <button
-                            type="button"
-                            onClick={() => removeGalleryImage(index)}
-                            style={{ position: 'absolute', top: '5px', right: '5px', background: '#dc3545', color: 'white', border: 'none', borderRadius: '50%', cursor: 'pointer', width: '22px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}
-                          >✕</button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="admin-form-group admin-form-full">
-                  <label className="admin-label">Description</label>
-                  <textarea name="description" value={formData.description} onChange={handleChange} required rows="3" className="admin-input admin-textarea"></textarea>
-                </div>
-
-                <div className="admin-form-group admin-form-full">
-                  <label className="admin-label">Included (comma-separated)</label>
-                  <input name="includedRaw" value={formData.includedRaw} onChange={handleChange} className="admin-input" />
-                </div>
-
-                <div className="admin-form-group admin-form-full">
-                  <label className="admin-label">Excluded (comma-separated)</label>
-                  <input name="excludedRaw" value={formData.excludedRaw} onChange={handleChange} className="admin-input" />
-                </div>
-
-                <div className="admin-form-group admin-form-full">
-                  <label className="admin-label">Itinerary Phases</label>
-                  {formData.itinerary.map((day, index) => (
-                    <div key={index} className="admin-itinerary-row">
-                      <div className="admin-itinerary-day-badge">{isTour ? 'Day' : 'Phase'} {day.day}</div>
-                      <input className="admin-input admin-itinerary-title" placeholder="Title" value={day.title} onChange={e => updateDay(index, 'title', e.target.value)} required />
-                      <textarea className="admin-input admin-textarea admin-itinerary-desc" placeholder="Details..." value={day.description} onChange={e => updateDay(index, 'description', e.target.value)} rows="2" />
-                      <button type="button" className="admin-itinerary-remove" onClick={() => removeDay(index)}>✕</button>
-                    </div>
-                  ))}
-                  <button type="button" className="admin-add-day-btn" onClick={addDay}>+ Add {isTour ? 'Day' : 'Phase'}</button>
-                </div>
-
-                <div className="admin-form-full">
-                  <button type="submit" className="admin-submit-btn" disabled={uploadingImage}>
                     {editingId ? 'Update' : 'Publish'} {isTour ? 'Tour' : 'Adventure'}
                   </button>
                 </div>
               </form>
             </div>
 
-            <div className="admin-card" style={{ marginTop: '28px' }}>
-              <div className="admin-card-header">
-                <h2 className="admin-card-title">Active {isTour ? 'Tours' : 'Adventures'}</h2>
-                <span className="admin-card-count">{activeData.length} total</span>
+            {/* Active Items Table */}
+            <div className="overflow-hidden rounded-xl border border-sand bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-sand px-6 py-4">
+                  <h2 className="font-serif text-lg font-normal text-navy">
+                    Active {isTour ? 'Tours' : 'Adventures'}
+                  </h2>
+                  <span className="rounded-full bg-ivory px-3 py-1 text-xs font-semibold text-muted-ink tabular-nums">
+                    {activeData.length} total
+                  </span>
               </div>
 
-              {activeData.length === 0 ? <p className="admin-empty-state">No data found.</p> : (
-                <div className="admin-table-wrapper">
-                  <table className="admin-table">
+              {activeData.length === 0 ? (
+                <div className="p-10 text-center">
+                  <p className="text-sm text-muted-ink">No {tab} added yet.</p>
+                  <button
+                    type="button"
+                    onClick={() => (isTour ? fetchTours() : fetchAdventures())}
+                    className="mt-3 rounded-lg border border-sand px-4 py-2 text-xs font-semibold text-lapis hover:border-lapis cursor-pointer"
+                  >
+                    Refresh List
+                  </button>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left">
                     <thead>
-                      <tr>
-                        <th>Title</th>
-                        <th>{isTour ? 'Destination' : 'Location'}</th>
-                        <th>Price</th>
-                        <th style={{ textAlign: 'right' }}>Actions</th>
-                      </tr>
+                        <tr className="border-b border-sand bg-ivory font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          <th className="px-5 py-3.5">Title</th>
+                          <th className="px-5 py-3.5">{isTour ? 'Destination' : 'Location'}</th>
+                          <th className="px-5 py-3.5">Price</th>
+                          <th className="px-5 py-3.5 text-right">Actions</th>
+                        </tr>
                     </thead>
                     <tbody>
-                      {activeData.map(item => (
-                        <tr key={item._id}>
-                          <td className="admin-td-title">{item.title}</td>
-                          <td><span className="admin-destination-badge">{isTour ? item.destination : item.location}</span></td>
-                          <td className="admin-td-price">
-                            {isTour
-                              ? (typeof item.price === 'object'
+                      {activeData.map((item) => (
+                        <tr key={item._id} className="border-b border-sand/70 last:border-b-0 hover:bg-ivory/60">
+                          <td className="px-5 py-3.5 text-sm font-semibold text-navy">{item.title}</td>
+                          <td className="px-5 py-3.5">
+                              <span className="inline-block rounded bg-lapis/10 px-2.5 py-0.5 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                                {isTour ? item.destination : item.location}
+                              </span>
+                          </td>
+                            <td className="px-5 py-3.5 font-serif text-sm font-normal text-lapis tabular-nums">
+                              {isTour
+                                ? typeof item.price === 'object'
                                   ? `$${item.price?.amount ?? '—'} (${item.price?.displayType ?? ''})`
-                                  : `$${item.price}`)
-                              : `$${item.price}`
-                            }
-                          </td>
-                          <td style={{ textAlign: 'right' }}>
-                            <button onClick={() => handleEdit(item)} className="admin-action-view" style={{ marginRight: '8px', cursor: 'pointer', background: 'none', border: 'none', color: '#1a5c9e', fontWeight: 'bold' }}>Edit</button>
-                            <button onClick={() => handleDelete(item._id)} className="admin-action-delete">Delete</button>
-                          </td>
+                                  : `$${item.price}`
+                                : `$${item.price}`}
+                            </td>
+                            <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                              <button
+                                type="button"
+                                onClick={() => handleEdit(item)}
+                                className="mr-3 text-sm font-semibold text-lapis hover:underline cursor-pointer"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTargetId(item._id)}
+                                className="rounded border border-crimson/25 bg-red-50 px-3 py-1 text-xs font-bold text-crimson transition-colors duration-150 hover:bg-crimson hover:text-white cursor-pointer"
+                              >
+                                Delete
+                              </button>
+                            </td>
                         </tr>
                       ))}
                     </tbody>
@@ -622,214 +1071,432 @@ function AdminDashboard() {
                 </div>
               )}
             </div>
-          </>
+          </div>
         )}
 
-        {/* ─── GALLERY TAB ─── */}
+        {/* Gallery Tab */}
         {tab === 'gallery' && (
-          <>
-            <div className="admin-page-header">
-              <div>
-                <h1 className="admin-page-title">Media Gallery</h1>
-                <p className="admin-page-subtitle">Upload photos and videos for the public gallery</p>
-              </div>
+          <div className="space-y-8">
+            <div className="border-b border-sand pb-5">
+                <h1 className="font-serif text-3xl font-normal text-navy text-balance">
+                  Media Gallery
+                </h1>
+                <p className="mt-1 text-sm text-muted-ink">
+                  Upload photos and videos for the public gallery.
+                </p>
             </div>
 
-            <div className="admin-card">
-              <div className="admin-card-header">
-                <h2 className="admin-card-title">Upload New Media</h2>
+            <div className="overflow-hidden rounded-xl border border-sand bg-white shadow-sm">
+              <div className="border-b border-sand px-6 py-4">
+                <h2 className="font-serif text-lg font-normal text-navy">Upload New Media</h2>
               </div>
-              
-              {submitStatus === 'success' && <div className="admin-alert success">✓ Uploaded successfully!</div>}
-              {submitStatus === 'error' && <div className="admin-alert error">✗ Failed to save. Check the console.</div>}
 
-              <form onSubmit={handleSubmit} className="admin-form">
-                <div className="admin-form-group">
-                  <label className="admin-label">Title (e.g. "Sunrise at EBC")</label>
-                  <input name="title" value={formData.title} onChange={handleChange} required className="admin-input" />
+              <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-5 p-6 md:grid-cols-2">
+                <div className="space-y-1.5">
+                    <label htmlFor="gal-title" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Title (e.g. &quot;Sunrise at EBC&quot;)
+                    </label>
+                    <input
+                      id="gal-title"
+                      name="title"
+                      value={formData.title}
+                      onChange={handleChange}
+                      required
+                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy"
+                    />
                 </div>
 
-                <div className="admin-form-group">
-                  <label className="admin-label">Country</label>
-                  <select name="country" value={formData.country || 'Nepal'} onChange={handleChange} className="admin-input">
-                    <option value="Nepal">Nepal</option>
-                    <option value="Tibet">Tibet</option>
-                    <option value="India">India</option>
-                  </select>
+                <div className="space-y-1.5">
+                    <label htmlFor="gal-country" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Country
+                    </label>
+                    <select
+                      id="gal-country"
+                      name="country"
+                      value={formData.country || 'Nepal'}
+                      onChange={handleChange}
+                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy"
+                    >
+                      <option value="Nepal">Nepal</option>
+                      <option value="Tibet">Tibet</option>
+                      <option value="India">India</option>
+                    </select>
                 </div>
 
-                <div className="admin-form-group">
-                  <label className="admin-label">Location / Sublocation</label>
-                  <input name="location" value={formData.location} onChange={handleChange} required placeholder="e.g. Pokhara, Everest Base Camp" className="admin-input" />
+                <div className="space-y-1.5">
+                    <label htmlFor="gal-location" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Location / Sublocation
+                    </label>
+                    <input
+                      id="gal-location"
+                      name="location"
+                      value={formData.location}
+                      onChange={handleChange}
+                      required
+                      placeholder="e.g. Pokhara, Everest Base Camp"
+                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy"
+                    />
                 </div>
 
-                <div className="admin-form-group">
-                  <label className="admin-label">Category</label>
-                  <select name="category" value={formData.category} onChange={handleChange} className="admin-input">
-                    <option value="Scenic Views">Scenic Views</option>
-                    <option value="Customer Moments">Customer Moments</option>
-                  </select>
+                <div className="space-y-1.5">
+                    <label htmlFor="gal-category" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Category
+                    </label>
+                    <select
+                      id="gal-category"
+                      name="category"
+                      value={formData.category}
+                      onChange={handleChange}
+                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy"
+                    >
+                      <option value="Scenic Views">Scenic Views</option>
+                      <option value="Customer Moments">Customer Moments</option>
+                    </select>
                 </div>
 
-                <div className="admin-form-group">
-                  <label className="admin-label">Media Type</label>
-                  <select name="mediaType" value={formData.mediaType} onChange={handleChange} className="admin-input">
-                    <option value="image">Image</option>
-                    <option value="video">Video</option>
-                  </select>
+                <div className="space-y-1.5">
+                    <label htmlFor="gal-type" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Media Type
+                    </label>
+                    <select
+                      id="gal-type"
+                      name="mediaType"
+                      value={formData.mediaType}
+                      onChange={handleChange}
+                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy"
+                    >
+                      <option value="image">Image</option>
+                      <option value="video">Video</option>
+                    </select>
                 </div>
 
-                <div className="admin-form-group admin-form-full">
-                  <label className="admin-label">Upload File</label>
-                  <input 
-                    type="file" 
-                    accept={formData.mediaType === 'video' ? "video/*" : "image/*"} 
-                    onChange={(e) => handleSingleFileUpload(e, 'mediaUrl')} 
-                    className="admin-input" 
-                    style={{ padding: '8px' }} 
-                  />
-                  {uploadingImage && <p className="admin-label-hint">Pushing to Cloudinary (this may take a moment for videos)...</p>}
-                  
-                  {formData.mediaUrl && formData.mediaType === 'image' && (
-                    <img src={formData.mediaUrl} alt="Preview" style={{ width: '200px', marginTop: '10px', borderRadius: '8px', objectFit: 'cover' }} />
+                <div className="space-y-1.5 md:col-span-2">
+                    <label htmlFor="gal-file" className="block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                      Upload File
+                    </label>
+                    <input
+                      id="gal-file"
+                      type="file"
+                      accept={formData.mediaType === 'video' ? 'video/*' : 'image/*'}
+                      onChange={(e) => handleSingleFileUpload(e, 'mediaUrl')}
+                      className="w-full rounded-lg border border-sand bg-white p-2 text-sm text-navy"
+                    />
+                    {uploadingImage && (
+                      <p className="text-xs text-muted-ink">
+                        Pushing to Cloudinary (this may take a moment for videos)...
+                      </p>
+                    )}
+                    {uploadError && (
+                      <p className="text-xs font-semibold text-crimson">{uploadError}</p>
+                    )}
+
+                    {formData.mediaUrl && formData.mediaType === 'image' && (
+                      <img
+                        src={formData.mediaUrl}
+                        alt="Preview"
+                        className="mt-2 h-36 w-52 rounded-lg border border-sand object-cover"
+                      />
+                    )}
+                    {formData.mediaUrl && formData.mediaType === 'video' && (
+                      <video
+                        src={formData.mediaUrl}
+                        controls
+                        className="mt-2 w-72 rounded-lg border border-sand"
+                      />
+                    )}
+                </div>
+
+                <div className="space-y-3 md:col-span-2">
+                  {submitStatus === 'success' && (
+                    <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+                      <Check className="size-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                      Uploaded successfully!
+                    </div>
                   )}
-                  {formData.mediaUrl && formData.mediaType === 'video' && (
-                    <video src={formData.mediaUrl} controls style={{ width: '300px', marginTop: '10px', borderRadius: '8px' }} />
+                  {(submitStatus === 'error' || formError) && (
+                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-crimson">
+                      <X className="size-4 shrink-0" aria-hidden="true" />
+                      {formError || 'Failed to save.'}
+                    </div>
                   )}
-                </div>
 
-                <div className="admin-form-full">
-                  <button type="submit" className="admin-submit-btn" disabled={uploadingImage}>Publish to Gallery</button>
+                  <button
+                    type="submit"
+                    disabled={uploadingImage}
+                    className="w-full rounded-lg bg-lapis py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-lapis-hover disabled:opacity-60 cursor-pointer"
+                  >
+                    Publish to Gallery
+                  </button>
                 </div>
               </form>
             </div>
 
-            <div className="admin-card" style={{ marginTop: '28px' }}>
-              <div className="admin-card-header">
-                <h2 className="admin-card-title">Live Gallery Assets</h2>
+            <div className="overflow-hidden rounded-xl border border-sand bg-white p-6 shadow-sm">
+              <div className="mb-5 flex items-center justify-between border-b border-sand pb-4">
+                  <h2 className="font-serif text-lg font-normal text-navy">
+                    Live Gallery Assets
+                  </h2>
+                  <span className="rounded-full bg-ivory px-3 py-1 text-xs font-semibold text-muted-ink tabular-nums">
+                    {galleries.length} total
+                  </span>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '20px', marginTop: '20px' }}>
-                {galleries.map(item => (
-                  <div key={item._id} style={{ border: '1px solid #e2e8f0', borderRadius: '8px', overflow: 'hidden', position: 'relative', paddingBottom: '10px' }}>
-                    {item.mediaType === 'video' ? (
-                      <video src={item.mediaUrl} style={{ width: '100%', height: '140px', objectFit: 'cover', backgroundColor: '#000' }} />
-                    ) : (
-                      <img src={item.mediaUrl} style={{ width: '100%', height: '140px', objectFit: 'cover' }} />
-                    )}
-                    <div style={{ padding: '10px' }}>
-                      <p style={{ fontWeight: 'bold', margin: '0 0 4px', fontSize: '0.9rem' }}>{item.title}</p>
-                      <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0' }}>{item.category} • {item.location}</p>
-                    </div>
-                    <button 
-                      onClick={() => handleDelete(item._id)} 
-                      style={{ position: 'absolute', top: '8px', right: '8px', background: '#e63946', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', padding: '4px 8px', fontSize: '0.8rem' }}
-                    >Delete</button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
 
-        {/* ─── INQUIRIES TAB ─── */}
-        {tab === 'inquiries' && (
-          <>
-            <div className="admin-page-header">
-              <div>
-                <h1 className="admin-page-title">Inquiries</h1>
-              </div>
-              <button className="admin-refresh-btn" onClick={fetchInquiries}>↺ Refresh</button>
-            </div>
-            {!loadingInquiries && inquiries.length > 0 && (
-              <div className="admin-inquiry-list">
-                {inquiries.map(inq => (
-                  <div key={inq._id} className={`admin-inquiry-card status-${inq.status}`}>
-                    <div className="admin-inquiry-header" onClick={() => setExpandedInquiry(expandedInquiry === inq._id ? null : inq._id)}>
-                      <div className="admin-inquiry-header-left">
-                        <span className={`admin-inquiry-status-dot status-${inq.status}`}></span>
-                        <div><strong className="admin-inquiry-name">{inq.name}</strong><span className="admin-inquiry-email">{inq.email}</span></div>
-                      </div>
-                      <div className="admin-inquiry-header-right">
-                        <span className="admin-inquiry-date">{new Date(inq.createdAt).toLocaleDateString()}</span>
-                        <span className="admin-inquiry-chevron">{expandedInquiry === inq._id ? '▲' : '▼'}</span>
-                      </div>
-                    </div>
-                    {expandedInquiry === inq._id && (
-                      <div className="admin-inquiry-body">
-                        <p><strong>Subject:</strong> {inq.subject}</p>
-                        <p><strong>Message:</strong> {inq.message}</p>
-                        <div className="admin-inquiry-actions" style={{marginTop: '15px'}}>
-                          {['new', 'contacted', 'converted', 'closed'].map(s => (
-                            <button key={s} onClick={() => updateInquiryStatus(inq._id, s)} className={`admin-status-btn ${inq.status === s ? 'active' : ''} status-btn-${s}`}>
-                              {s.charAt(0).toUpperCase() + s.slice(1)}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
-        )}
-
-        {/* ─── LEADS TAB ─── */}
-        {tab === 'leads' && (
-          <>
-            <div className="admin-page-header">
-              <div>
-                <h1 className="admin-page-title">Captured Leads</h1>
-                <p className="admin-page-subtitle">Visitors who downloaded the tour itinerary</p>
-              </div>
-              <button className="admin-refresh-btn" onClick={fetchLeads}>↺ Refresh</button>
-            </div>
-
-            <div className="admin-card">
-              <div className="admin-card-header">
-                <h2 className="admin-card-title">Lead List</h2>
-                <span className="admin-card-count">{leads.length} total</span>
-              </div>
-              {loadingLeads ? (
-                <p className="admin-empty-state">Loading leads...</p>
-              ) : leads.length === 0 ? (
-                <p className="admin-empty-state">No leads captured yet. They will appear here once visitors fill in the itinerary modal.</p>
+              {galleries.length === 0 ? (
+                <div className="py-8 text-center">
+                  <p className="text-sm text-muted-ink">No gallery assets uploaded yet.</p>
+                  <button
+                    type="button"
+                    onClick={fetchGalleries}
+                    className="mt-3 rounded-lg border border-sand px-4 py-2 text-xs font-semibold text-lapis hover:border-lapis cursor-pointer"
+                  >
+                    Refresh Gallery
+                  </button>
+                </div>
               ) : (
-                <div className="admin-table-wrapper">
-                  <table className="admin-table">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                  {galleries.map((item) => (
+                    <div
+                      key={item._id}
+                      className="relative overflow-hidden rounded-lg border border-sand bg-white"
+                    >
+                      {item.mediaType === 'video' ? (
+                        <video
+                          src={item.mediaUrl}
+                          className="h-36 w-full bg-navy object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={item.mediaUrl}
+                          alt={item.title}
+                          className="h-36 w-full object-cover"
+                        />
+                      )}
+                      <div className="p-3">
+                        <p className="truncate text-sm font-semibold text-navy">
+                          {item.title}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-muted-ink">
+                          {item.category} · {item.location}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTargetId(item._id)}
+                        className="absolute top-2 right-2 rounded bg-crimson px-2 py-1 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Inquiries Tab */}
+        {tab === 'inquiries' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between border-b border-sand pb-5">
+                <h1 className="font-serif text-3xl font-normal text-navy text-balance">
+                  Inquiries
+                </h1>
+                <button
+                  type="button"
+                  onClick={fetchInquiries}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-sand bg-white px-4 py-2 text-xs font-semibold text-navy hover:border-lapis hover:text-lapis cursor-pointer"
+                >
+                  <RefreshCw className="size-3.5" aria-hidden="true" />
+                  Refresh
+                </button>
+            </div>
+
+            {loadingInquiries ? (
+              <div className="space-y-3" aria-busy="true">
+                {[1, 2, 3].map((n) => (
+                  <Skeleton key={n} className="h-16 w-full rounded-xl" />
+                ))}
+              </div>
+            ) : inquiries.length === 0 ? (
+              <div className="rounded-xl border border-sand bg-white p-12 text-center">
+                <p className="text-sm text-muted-ink">No customer inquiries yet.</p>
+                <button
+                  type="button"
+                  onClick={fetchInquiries}
+                  className="mt-4 rounded-lg bg-lapis px-5 py-2 text-sm font-semibold text-white hover:bg-lapis-hover cursor-pointer"
+                >
+                  Refresh Inquiries
+                </button>
+              </div>
+            ) : (
+              <Accordion.Root className="space-y-3">
+                {inquiries.map((inq) => (
+                  <Accordion.Item
+                    key={inq._id}
+                    value={inq._id}
+                    className={cn(
+                      'overflow-hidden rounded-xl border border-sand border-l-4 bg-white shadow-xs',
+                      INQUIRY_STATUS_STYLE[inq.status] || 'border-l-slate-300'
+                    )}
+                  >
+                    <Accordion.Header className="m-0">
+                      <Accordion.Trigger className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-ivory/70 cursor-pointer">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className={cn(
+                              'size-2.5 shrink-0 rounded-full',
+                              INQUIRY_DOT_STYLE[inq.status] || 'bg-slate-400'
+                            )}
+                          />
+                          <div className="min-w-0">
+                            <span className="font-semibold text-sm text-navy">
+                              {inq.name}
+                            </span>
+                            <span className="ml-2 text-xs text-muted-ink">
+                              {inq.email}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-3">
+                          <span className="text-xs text-muted-ink tabular-nums">
+                            {new Date(inq.createdAt).toLocaleDateString()}
+                          </span>
+                          <ChevronDown
+                            className="size-4 text-muted-ink transition-transform duration-150 group-data-[panel-open]:rotate-180"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </Accordion.Trigger>
+                    </Accordion.Header>
+
+                    <Accordion.Panel className="border-t border-sand/70 px-5 py-4 text-sm text-slate-ink space-y-3">
+                      <p>
+                        <strong className="text-navy">Subject:</strong> {inq.subject}
+                      </p>
+                      <p className="whitespace-pre-wrap text-pretty">
+                        <strong className="text-navy">Message:</strong> {inq.message}
+                      </p>
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        {['new', 'contacted', 'converted', 'closed'].map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => updateInquiryStatus(inq._id, s)}
+                            className={cn(
+                              'rounded-md border px-3 py-1.5 text-xs font-bold capitalize transition-colors duration-150 cursor-pointer',
+                              inq.status === s
+                                ? 'border-lapis bg-lapis text-white'
+                                : 'border-sand bg-white text-slate-ink hover:border-lapis hover:text-lapis'
+                            )}
+                          >
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    </Accordion.Panel>
+                  </Accordion.Item>
+                ))}
+              </Accordion.Root>
+            )}
+          </div>
+        )}
+
+        {/* Leads Tab */}
+        {tab === 'leads' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between border-b border-sand pb-5">
+              <div>
+                  <h1 className="font-serif text-3xl font-normal text-navy text-balance">
+                    Captured Leads
+                  </h1>
+                  <p className="mt-1 text-sm text-muted-ink">
+                    Visitors who downloaded the tour itinerary.
+                  </p>
+              </div>
+              <button
+                type="button"
+                onClick={fetchLeads}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sand bg-white px-4 py-2 text-xs font-semibold text-navy hover:border-lapis hover:text-lapis cursor-pointer"
+              >
+                <RefreshCw className="size-3.5" aria-hidden="true" />
+                Refresh
+              </button>
+            </div>
+
+            <div className="overflow-hidden rounded-xl border border-sand bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-sand px-6 py-4">
+                <h2 className="font-serif text-lg font-normal text-navy">Lead List</h2>
+                <span className="rounded-full bg-ivory px-3 py-1 text-xs font-semibold text-muted-ink tabular-nums">
+                  {leads.length} total
+                </span>
+              </div>
+
+              {loadingLeads ? (
+                <div className="space-y-3 p-6" aria-busy="true">
+                  {[1, 2, 3].map((n) => (
+                    <Skeleton key={n} className="h-10 w-full" />
+                  ))}
+                </div>
+              ) : leads.length === 0 ? (
+                <div className="p-10 text-center">
+                  <p className="text-sm text-muted-ink">
+                    No leads captured yet. They will appear here once visitors fill in the itinerary modal.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={fetchLeads}
+                    className="mt-4 rounded-lg bg-lapis px-5 py-2 text-sm font-semibold text-white hover:bg-lapis-hover cursor-pointer"
+                  >
+                    Refresh Leads
+                  </button>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left">
                     <thead>
-                      <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>WhatsApp</th>
-                        <th>Tour</th>
-                        <th>Date</th>
-                      </tr>
+                        <tr className="border-b border-sand bg-ivory font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                          <th className="px-5 py-3.5">Name</th>
+                          <th className="px-5 py-3.5">Email</th>
+                          <th className="px-5 py-3.5">WhatsApp</th>
+                          <th className="px-5 py-3.5">Tour</th>
+                          <th className="px-5 py-3.5">Date</th>
+                        </tr>
                     </thead>
                     <tbody>
-                      {leads.map(lead => (
-                        <tr key={lead._id}>
-                          <td className="admin-td-title">{lead.name}</td>
-                          <td>
-                            <a href={`mailto:${lead.email}`} style={{ color: '#1a5c9e', textDecoration: 'none' }}>
+                      {leads.map((lead) => (
+                        <tr key={lead._id} className="border-b border-sand/70 last:border-b-0">
+                          <td className="px-5 py-3.5 text-sm font-semibold text-navy">
+                            {lead.name}
+                          </td>
+                          <td className="px-5 py-3.5 text-sm">
+                            <a
+                              href={`mailto:${lead.email}`}
+                              className="text-lapis no-underline hover:underline"
+                            >
                               {lead.email}
                             </a>
                           </td>
-                          <td>
+                          <td className="px-5 py-3.5 text-sm tabular-nums">
                             {lead.whatsapp ? (
-                              <a href={`https://wa.me/${lead.whatsapp.replace(/\D/g, '')}`}
-                                target="_blank" rel="noopener noreferrer"
-                                style={{ color: '#25d366', textDecoration: 'none', fontWeight: '600' }}>
+                              <a
+                                href={`https://wa.me/${lead.whatsapp.replace(/\D/g, '')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-semibold text-emerald-700 no-underline hover:underline"
+                              >
                                 {lead.whatsapp}
                               </a>
-                            ) : <span style={{ color: '#94a3b8' }}>—</span>}
+                            ) : (
+                              <span className="text-muted-ink">—</span>
+                            )}
                           </td>
-                          <td>
-                            <span className="admin-destination-badge">
-                              {lead.tourTitle || (lead.tourId?.title) || '—'}
-                            </span>
+                          <td className="px-5 py-3.5">
+                              <span className="inline-block rounded bg-lapis/10 px-2.5 py-0.5 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                                {lead.tourTitle || lead.tourId?.title || '—'}
+                              </span>
                           </td>
-                          <td style={{ color: '#64748b', fontSize: '0.85rem' }}>
+                          <td className="px-5 py-3.5 text-xs text-muted-ink tabular-nums">
                             {new Date(lead.createdAt).toLocaleDateString()}
                           </td>
                         </tr>
@@ -839,9 +1506,21 @@ function AdminDashboard() {
                 </div>
               )}
             </div>
-          </>
+          </div>
         )}
       </main>
+
+      <AlertDialog
+        open={Boolean(deleteTargetId)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTargetId(null);
+        }}
+        title="Delete item permanently?"
+        description="This action cannot be undone. The item will be permanently removed from the catalog."
+        confirmLabel="Delete Item"
+        onConfirm={confirmDelete}
+        loading={deleting}
+      />
     </div>
   );
 }

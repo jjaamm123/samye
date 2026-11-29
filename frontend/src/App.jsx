@@ -1,28 +1,28 @@
-// src/App.jsx
 import { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Outlet, useLocation } from 'react-router-dom';
-import './App.css';
+import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
+import { ArrowUp } from 'lucide-react';
+import { cn } from './lib/cn';
 
-import Home             from './pages/Home';
-import Packages         from './pages/Packages';
-import TourDetails      from './pages/TourDetails';
+import Home from './pages/Home';
+import Packages from './pages/Packages';
+import TourDetails from './pages/TourDetails';
 import AdventureDetails from './pages/AdventureDetails';
-import CustomTour       from './pages/CustomTour';
-import About            from './pages/About';
-import Gallery          from './pages/Gallery';
-import Contact          from './pages/Contact';
-import AdminDashboard   from './pages/AdminDashboard';
-import AdminLogin       from './pages/AdminLogin';
-import ProtectedRoute   from './components/ProtectedRoute';
-import Footer           from './components/Footer';
-import ScrollToTop      from './components/ScrollToTop';
+import CustomTour from './pages/CustomTour';
+import About from './pages/About';
+import Gallery from './pages/Gallery';
+import Contact from './pages/Contact';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminLogin from './pages/AdminLogin';
+import ProtectedRoute from './components/ProtectedRoute';
+import Footer from './components/Footer';
+import ScrollToTop from './components/ScrollToTop';
 
-// ── Layout wraps all public pages with a Footer + Scroll-to-Top ───────────────
 function PublicLayout() {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
     const checkScrollTop = () => setShowScrollTop(window.scrollY > 300);
+    checkScrollTop();
     window.addEventListener('scroll', checkScrollTop, { passive: true });
     return () => window.removeEventListener('scroll', checkScrollTop);
   }, []);
@@ -34,17 +34,18 @@ function PublicLayout() {
       <Outlet />
       <Footer />
 
-      {/* ── Floating Scroll-to-Top Button ── */}
       <button
+        type="button"
         onClick={scrollToTop}
         aria-label="Scroll to top"
-        className={`fixed bottom-8 right-8 z-50 p-3 bg-[#9c826b] hover:bg-[#856d57] text-white rounded-full shadow-lg transition-all duration-300 transform ${
-          showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
-        }`}
+        className={cn(
+          'fixed right-[calc(1.5rem+env(safe-area-inset-right))] bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-40 inline-flex size-11 items-center justify-center rounded-full bg-lapis text-white shadow-lg transition-all duration-150 hover:bg-lapis-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer',
+          showScrollTop
+            ? 'translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-3 opacity-0'
+        )}
       >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 15l7-7 7 7" />
-        </svg>
+        <ArrowUp className="size-5" aria-hidden="true" />
       </button>
     </>
   );
@@ -55,27 +56,28 @@ function App() {
     <Router>
       <ScrollToTop />
       <Routes>
-        {/* ── Public routes — share Footer + Scroll-to-Top via PublicLayout ── */}
         <Route element={<PublicLayout />}>
-          <Route path="/"              element={<Home />} />
-          <Route path="/packages"      element={<Packages />} />
-          <Route path="/tour/:id"       element={<TourDetails />} />
-          <Route path="/tours/:id"      element={<TourDetails />} />
-          <Route path="/adventure/:id"  element={<AdventureDetails />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/packages" element={<Packages />} />
+          <Route path="/tour/:id" element={<TourDetails />} />
+          <Route path="/tours/:id" element={<TourDetails />} />
+          <Route path="/adventure/:id" element={<AdventureDetails />} />
           <Route path="/adventures/:id" element={<AdventureDetails />} />
-          <Route path="/custom-tour"    element={<CustomTour />} />
-          <Route path="/about"          element={<About />} />
-          <Route path="/gallery"        element={<Gallery />} />
-          <Route path="/contact"        element={<Contact />} />
+          <Route path="/custom-tour" element={<CustomTour />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/gallery" element={<Gallery />} />
+          <Route path="/contact" element={<Contact />} />
         </Route>
 
-        {/* ── Admin routes — intentionally outside PublicLayout ── */}
         <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin" element={
-          <ProtectedRoute>
-            <AdminDashboard />
-          </ProtectedRoute>
-        } />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </Router>
   );

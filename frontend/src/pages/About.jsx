@@ -1,97 +1,116 @@
-import React from 'react';
-import '../App.css';
+import { MapPin, Heart, Globe } from 'lucide-react';
 import Navbar from '../components/Navbar';
+
+const VALUES = [
+  {
+    icon: MapPin,
+    title: 'Deep Local Knowledge',
+    desc: 'Every guide is a local expert — born in the mountains, trained on the trails, fluent in both language and landscape.',
+  },
+  {
+    icon: Heart,
+    title: 'Spiritual Sensitivity',
+    desc: 'We approach sacred spaces with respect and humility, ensuring travellers experience authentic cultural and religious heritage.',
+  },
+  {
+    icon: Globe,
+    title: 'Responsible Travel',
+    desc: 'We minimise environmental impact, support local communities, and ensure that our journeys leave the mountains better than we found them.',
+  },
+];
 
 function About() {
   return (
-    <div className="app-wrapper">
-
+    <div className="min-h-dvh w-full bg-cream">
       <Navbar />
 
-      <div
-        className="page-hero"
-        style={{ backgroundImage: "url('https://images.unsplash.com/photo-1585016495481-91613a3ab1bc?auto=format&fit=crop&w=1920&q=80')" }}
+      <section
+        className="relative flex min-h-[44dvh] w-full flex-col items-center justify-center bg-navy bg-cover bg-center px-6 pt-28 pb-14 text-center"
+        style={{
+          backgroundImage:
+            "url('https://images.unsplash.com/photo-1585016495481-91613a3ab1bc?auto=format&fit=crop&w=1920&q=80')",
+        }}
       >
-        <div className="page-hero-overlay"></div>
-        <div className="page-hero-content">
-          <span className="page-hero-eyebrow">Who We Are</span>
-          <h1 className="page-hero-title">Our Story</h1>
-        </div>
-      </div>
-
-      <div className="content-container">
-
-        <div className="about-story-grid">
-
-          <div className="about-story-text">
-            <span className="about-lead-rule"></span>
-            <div className="section-header" style={{ textAlign: 'left', marginBottom: '28px' }}>
-              <h2 className="section-title" style={{ justifyContent: 'flex-start' }}>
-                Himalayan Journeys Since 2010
-              </h2>
+        <div className="absolute inset-0 bg-navy/60" aria-hidden="true" />
+        <div className="relative z-10 max-w-2xl text-white">
+            <span className="mb-3 inline-block rounded border border-gold/50 px-3.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
+              Who We Are
+            </span>
+              <h1 className="font-serif text-4xl font-normal tracking-tight text-white md:text-5xl text-balance">
+                Our Story
+              </h1>
             </div>
-            <p>
-              Founded in the heart of the Himalayas, Samye Travels was born from a deep reverence
-              for the majestic peaks and rich spiritual heritage of Nepal, Tibet, and India.
-            </p>
-            <p>
-              We believe that travel is not just about seeing new places, but about profound personal
-              transformation. Our expert guides are locals who know the hidden trails, the sacred
-              monasteries, and the authentic heartbeat of the mountains.
-            </p>
-            <p>
-              Every journey we craft is tailored to honour the landscape, the culture, and — most
-              importantly — the traveller. Whether you seek the solitude of a high-altitude trek
-              or the warmth of a monastery stay, we'll get you there safely and meaningfully.
-            </p>
-          </div>
+          </section>
 
-          <div className="about-story-image">
-            <img
-              src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80"
-              alt="Himalayan landscape"
-            />
-            <div className="about-image-accent"></div>
-          </div>
+          <main className="mx-auto max-w-7xl px-6 py-16 md:px-10">
+            <section className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+              <div>
+                <span className="mb-4 block h-0.5 w-12 bg-lapis" aria-hidden="true" />
+                  <h2 className="font-serif text-3xl font-normal text-navy md:text-4xl text-balance">
+                    Himalayan Journeys Since 2010
+                  </h2>
+                  <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-ink">
+                    <p className="text-pretty">
+                      Founded in the heart of the Himalayas, Samye Travels was born from a deep reverence
+                      for the majestic peaks and rich spiritual heritage of Nepal, Tibet, and India.
+                    </p>
+                    <p className="text-pretty">
+                      We believe that travel is not just about seeing new places, but about profound personal
+                      transformation. Our expert guides are locals who know the hidden trails, the sacred
+                      monasteries, and the authentic heartbeat of the mountains.
+                    </p>
+                    <p className="text-pretty">
+                      Every journey we craft is tailored to honour the landscape, the culture, and — most
+                      importantly — the traveller. Whether you seek the solitude of a high-altitude trek
+                      or the warmth of a monastery stay, we will get you there safely and meaningfully.
+                    </p>
+                  </div>
+              </div>
 
+              <div className="overflow-hidden rounded-xl border border-sand bg-white p-2 shadow-sm">
+                <img
+                  src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1000&q=80"
+                  alt="Himalayan landscape"
+                  className="h-80 w-full rounded-lg object-cover sm:h-96"
+                />
+              </div>
+            </section>
+
+            <section className="mt-20">
+              <div className="mx-auto mb-12 max-w-2xl text-center">
+                  <h2 className="font-serif text-3xl font-normal text-navy md:text-4xl text-balance">
+                    What We Stand For
+                  </h2>
+                  <p className="mt-2.5 text-base text-slate-ink text-pretty">
+                    The principles that guide every journey we create.
+                  </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-7 md:grid-cols-3">
+                {VALUES.map((val) => {
+                  const Icon = val.icon;
+                  return (
+                    <article
+                      key={val.title}
+                      className="rounded-xl border border-sand bg-white p-8 text-center shadow-sm"
+                    >
+                      <div className="mx-auto mb-5 flex size-12 items-center justify-center rounded-lg border border-sand bg-ivory text-lapis">
+                        <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
+                      </div>
+                        <h3 className="font-serif text-xl font-normal text-navy text-balance">
+                          {val.title}
+                        </h3>
+                        <p className="mt-2.5 text-sm leading-relaxed text-slate-ink text-pretty">
+                          {val.desc}
+                        </p>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          </main>
         </div>
-
-        <div className="section-header">
-          <h2 className="section-title">What We Stand For</h2>
-          <p className="section-subtitle">The principles that guide every journey we create</p>
-        </div>
-
-        <div className="about-values-grid">
-          <div className="about-value-card">
-            <span className="about-value-icon text-[#9c826b] mb-4 inline-block"><svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg></span>
-            <h3 className="about-value-title">Deep Local Knowledge</h3>
-            <p className="about-value-text">
-              Every guide is a local expert - born in the mountains, trained in the trails,
-              fluent in both language and landscape.
-            </p>
-          </div>
-          <div className="about-value-card">
-            <span className="about-value-icon text-[#9c826b] mb-4 inline-block"><svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg></span>
-            <h3 className="about-value-title">Spiritual Sensitivity</h3>
-            <p className="about-value-text">
-              We approach sacred spaces with respect and humility, ensuring travellers
-              experience authentic cultural and religious heritage.
-            </p>
-          </div>
-          <div className="about-value-card">
-            <span className="about-value-icon text-[#9c826b] mb-4 inline-block"><svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></span>
-            <h3 className="about-value-title">Responsible Travel</h3>
-            <p className="about-value-text">
-              We minimise environmental impact, support local communities, and ensure
-              that our journeys leave the mountains better than we found them.
-            </p>
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-  );
+        );
 }
 
-export default About;
+        export default About;

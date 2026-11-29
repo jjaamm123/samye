@@ -1,187 +1,283 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import '../App.css'; // Relies on existing .top-navbar classes, with some custom mega-menu styles inline
+import { Popover } from '@base-ui/react/popover';
+import { Dialog as BaseDialog } from '@base-ui/react/dialog';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import { cn } from '../lib/cn';
+
+const THEMES = [
+  'Adventure & Active',
+  'Nature & Discovery',
+  'Culture & Lifestyle',
+  'Leisure & Scenic',
+];
+
+const SUB_THEMES = [
+  'Walking and Hiking Vacations',
+  'Adventure Vacations',
+  'Wildlife Vacations',
+  'Leisure Vacations',
+  'Cultural Vacations',
+  'Foodie Vacations',
+];
+
+const TRAVEL_STYLES = ['Family', 'Group', 'Solo', 'Couples'];
+const SEASONS = ['Spring', 'Summer', 'Fall', 'Winter'];
+const LOCATIONS = ['Nepal', 'Tibet', 'India'];
+
+const NAV_ITEMS = [
+  { to: '/', label: 'Home' },
+  { to: '/about', label: 'About Us' },
+  { to: '/custom-tour', label: 'Build My Trip' },
+  { to: '/gallery', label: 'Gallery' },
+  { to: '/contact', label: 'Contact' },
+];
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 40);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  useEffect(() => {
-    setIsMegaMenuOpen(false);
-    setIsMobileMenuOpen(false);
-  }, [location.pathname, location.search]);
-
-  const isActive = (path, mobile = false) => {
-    const base = `text-sm font-medium transition-colors hover:text-white ${isScrolled ? 'text-white' : 'text-gray-200'}`;
-    if (location.pathname !== path) return base;
-    return mobile ? `${base} text-[#d4af37]` : `${base} active-link`;
+  const navLinkClass = (path) => {
+    const active = location.pathname === path;
+    return cn(
+      'relative py-1 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-sm',
+      active ? 'text-gold' : 'text-white/90 hover:text-gold'
+    );
   };
 
-  const themes = ['Adventure & Active', 'Nature & Discovery', 'Culture & Lifestyle', 'Leisure & Scenic'];
-  const subThemes = ['Walking and Hiking Vacations', 'Adventure Vacations', 'Wildlife Vacations', 'Leisure Vacations', 'Cultural Vacations', 'Foodie Vacations'];
-  const travelStyles = ['Family', 'Group', 'Solo', 'Couples', 'Honeymoon', 'Anniversary', 'Tailor-Made'];
-  const seasons = ['Spring', 'Summer', 'Fall', 'Winter'];
-  const locations = ['Nepal', 'Tibet', 'India'];
-
   return (
-    <nav className={`fixed top-0 z-50 w-full transition-all duration-300 flex items-center justify-between px-4 md:px-8 ${isScrolled ? 'bg-[#0a0f16] shadow-md h-[64px]' : 'bg-transparent py-5'} ${isScrolled ? 'text-white' : 'text-gray-200'}`}>
-      <div className="navbar-brand">
-        <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>Samye Travels</Link>
-      </div>
-      
-      {/* Desktop Navigation */}
-      <div className="navbar-links hidden md:flex md:items-center md:gap-8 relative">
-        <Link to="/" className={isActive('/')}>Home</Link>
-        <Link to="/about" className={isActive('/about')}>About Us</Link>
-
-        {/* Mega Menu Trigger */}
-        <div
-          className="nav-dropdown-wrapper h-full flex items-center gap-1 px-2"
-          onMouseEnter={() => setIsMegaMenuOpen(true)}
-          onMouseLeave={() => setIsMegaMenuOpen(false)}
-          onFocus={() => setIsMegaMenuOpen(true)}
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) {
-              setIsMegaMenuOpen(false);
-            }
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') setIsMegaMenuOpen(false);
-          }}
-        >
-          <Link to="/packages" className={isActive('/packages')}>
-            Packages
-          </Link>
-          <button
-            type="button"
-            aria-label="Toggle packages menu"
-            aria-expanded={isMegaMenuOpen}
-            aria-haspopup="true"
-            onClick={() => setIsMegaMenuOpen(open => !open)}
-            style={{ background: 'none', border: 'none', color: 'inherit', padding: '4px', display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: isMegaMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}>
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-
-          {/* Mega Menu Content */}
-          {isMegaMenuOpen && (
-            <div 
-              style={{
-                position: 'absolute',
-                top: '100%',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                background: '#ffffff',
-                border: '1px solid #e2e8f0',
-                borderRadius: '8px',
-                boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
-                padding: '24px',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, minmax(200px, 1fr))',
-                gap: '32px',
-                zIndex: 1000,
-                cursor: 'default',
-                color: '#0f172a'
-              }}
-            >
-              <div>
-                <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', color: '#64748b', marginBottom: '16px', fontWeight: '600' }}>Theme</h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {themes.map(t => (
-                    <Link key={t} to={`/packages?experienceTheme=${encodeURIComponent(t)}`} style={{ fontSize: '0.95rem', color: '#334155', textDecoration: 'none' }} onMouseEnter={e => e.target.style.color = '#1a5c9e'} onMouseLeave={e => e.target.style.color = '#334155'}>{t}</Link>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', color: '#64748b', marginBottom: '16px', fontWeight: '600' }}>Sub-Theme</h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {subThemes.map(t => (
-                    <Link key={t} to={`/packages?subTheme=${encodeURIComponent(t)}`} style={{ fontSize: '0.95rem', color: '#334155', textDecoration: 'none' }} onMouseEnter={e => e.target.style.color = '#1a5c9e'} onMouseLeave={e => e.target.style.color = '#334155'}>{t}</Link>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', color: '#64748b', marginBottom: '16px', fontWeight: '600' }}>Style & Season</h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {travelStyles.slice(0, 4).map(t => (
-                    <Link key={t} to={`/packages?travelStyle=${encodeURIComponent(t)}`} style={{ fontSize: '0.95rem', color: '#334155', textDecoration: 'none' }} onMouseEnter={e => e.target.style.color = '#1a5c9e'} onMouseLeave={e => e.target.style.color = '#334155'}>{t}</Link>
-                  ))}
-                  <div style={{ height: '1px', background: '#e2e8f0', margin: '4px 0' }}></div>
-                  {seasons.map(s => (
-                    <Link key={s} to={`/packages?season=${encodeURIComponent(s)}`} style={{ fontSize: '0.95rem', color: '#334155', textDecoration: 'none' }} onMouseEnter={e => e.target.style.color = '#1a5c9e'} onMouseLeave={e => e.target.style.color = '#334155'}>{s}</Link>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', color: '#64748b', marginBottom: '16px', fontWeight: '600' }}>Destinations</h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {locations.map(t => (
-                    <Link key={t} to={`/packages?destination=${encodeURIComponent(t)}`} style={{ fontSize: '0.95rem', color: '#334155', textDecoration: 'none' }} onMouseEnter={e => e.target.style.color = '#1a5c9e'} onMouseLeave={e => e.target.style.color = '#334155'}>{t}</Link>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <Link to="/custom-tour" className={isActive('/custom-tour')}>Build My Trip</Link>
-        <Link to="/gallery" className={isActive('/gallery')}>Gallery</Link>
-        <Link to="/contact" className={isActive('/contact')}>Contact</Link>
-      </div>
-
-      <Link to="/contact" className="hidden md:block bg-[#9c826b] hover:bg-[#856d57] text-white px-6 py-2.5 rounded-md font-medium transition-colors">Enquire Now</Link>
-
-      {/* Mobile Hamburger Icon */}
-      <button 
-        type="button"
-        aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        aria-expanded={isMobileMenuOpen}
-        className="block md:hidden hover:text-white transition-colors focus:outline-none"
-        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-      >
-        {isMobileMenuOpen ? (
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        ) : (
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        )}
-      </button>
-
-      {/* Mobile Menu Dropdown */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden bg-[#0a0f16] shadow-lg absolute top-full left-0 w-full z-40 border-t border-gray-800 text-white">
-          <div className="flex flex-col gap-6 p-6">
-            <Link to="/" className={isActive('/', true)} onClick={() => setIsMobileMenuOpen(false)}>Home</Link>
-            <Link to="/about" className={isActive('/about', true)} onClick={() => setIsMobileMenuOpen(false)}>About Us</Link>
-            <Link to="/packages" className={isActive('/packages', true)} onClick={() => setIsMobileMenuOpen(false)}>Packages</Link>
-            <Link to="/custom-tour" className={isActive('/custom-tour', true)} onClick={() => setIsMobileMenuOpen(false)}>Build My Trip</Link>
-            <Link to="/gallery" className={isActive('/gallery', true)} onClick={() => setIsMobileMenuOpen(false)}>Gallery</Link>
-            <Link to="/contact" className={isActive('/contact', true)} onClick={() => setIsMobileMenuOpen(false)}>Contact</Link>
-            <Link to="/contact" className="bg-[#9c826b] hover:bg-[#856d57] text-white text-center w-full block mt-2 px-6 py-3 rounded-md font-medium transition-colors" onClick={() => setIsMobileMenuOpen(false)}>Enquire Now</Link>
-          </div>
-        </div>
+    <header
+      className={cn(
+        'fixed top-0 left-0 z-40 w-full pt-[env(safe-area-inset-top)] transition-colors duration-200',
+        isScrolled ? 'bg-navy shadow-md border-b border-white/10' : 'bg-navy/75'
       )}
-    </nav>
+    >
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-8">
+        <Link
+          to="/"
+          className="font-serif text-xl font-normal text-white no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-sm"
+        >
+          Samye Travels
+        </Link>
+
+        {/* Desktop Navigation */}
+        <nav aria-label="Main navigation" className="hidden md:flex md:items-center md:gap-7">
+          <Link to="/" className={navLinkClass('/')}>
+            Home
+          </Link>
+          <Link to="/about" className={navLinkClass('/about')}>
+            About Us
+          </Link>
+
+          <div className="flex items-center gap-1">
+            <Link to="/packages" className={navLinkClass('/packages')}>
+              Packages
+            </Link>
+            <Popover.Root open={megaOpen} onOpenChange={setMegaOpen}>
+              <Popover.Trigger
+                aria-label="Browse packages menu"
+                openOnHover
+                delay={100}
+                closeDelay={150}
+                className="inline-flex size-7 items-center justify-center rounded-md text-white/85 transition-colors duration-150 hover:bg-white/10 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
+              >
+                <ChevronDown
+                  className={cn(
+                    'size-4 transition-transform duration-150',
+                    megaOpen && 'rotate-180'
+                  )}
+                  aria-hidden="true"
+                />
+              </Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Positioner sideOffset={14} align="center" className="z-40">
+                  <Popover.Popup className="w-[min(92vw,52rem)] rounded-xl border border-sand bg-white p-6 text-ink shadow-xl outline-none animate-in fade-in-0 zoom-in-95 duration-150 ease-out">
+                    <div className="grid grid-cols-4 gap-6">
+                      <div>
+                        <p className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">Theme</p>
+                        <div className="flex flex-col gap-2">
+                          {THEMES.map((t) => (
+                            <Link
+                              key={t}
+                              to={`/packages?experienceTheme=${encodeURIComponent(t)}`}
+                              onClick={() => setMegaOpen(false)}
+                              className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-lapis"
+                            >
+                              {t}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">Sub-Theme</p>
+                        <div className="flex flex-col gap-2">
+                          {SUB_THEMES.map((t) => (
+                            <Link
+                              key={t}
+                              to={`/packages?subTheme=${encodeURIComponent(t)}`}
+                              onClick={() => setMegaOpen(false)}
+                              className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-lapis"
+                            >
+                              {t}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                          <p className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                            Style &amp; Season
+                          </p>
+                          <div className="flex flex-col gap-2">
+                            {TRAVEL_STYLES.map((t) => (
+                              <Link
+                                key={t}
+                                to={`/packages?travelStyle=${encodeURIComponent(t)}`}
+                                onClick={() => setMegaOpen(false)}
+                                className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-lapis"
+                              >
+                                {t}
+                              </Link>
+                            ))}
+                            <div className="my-1 h-px bg-sand" />
+                            {SEASONS.map((s) => (
+                              <Link
+                                key={s}
+                                to={`/packages?season=${encodeURIComponent(s)}`}
+                                onClick={() => setMegaOpen(false)}
+                                className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-lapis"
+                              >
+                                {s}
+                              </Link>
+                            ))}
+                          </div>
+                      </div>
+
+                      <div>
+                          <p className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                            Destinations
+                          </p>
+                          <div className="flex flex-col gap-2">
+                            {LOCATIONS.map((t) => (
+                              <Link
+                                key={t}
+                                to={`/packages?destination=${encodeURIComponent(t)}`}
+                                onClick={() => setMegaOpen(false)}
+                                className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-lapis"
+                              >
+                                {t}
+                              </Link>
+                            ))}
+                            <div className="my-1 h-px bg-sand" />
+                            <Link
+                              to="/packages?category=adventures"
+                              onClick={() => setMegaOpen(false)}
+                              className="text-sm font-semibold text-lapis no-underline hover:underline"
+                            >
+                              Adventure Sports →
+                            </Link>
+                          </div>
+                      </div>
+                    </div>
+                  </Popover.Popup>
+                </Popover.Positioner>
+              </Popover.Portal>
+            </Popover.Root>
+          </div>
+
+          <Link to="/custom-tour" className={navLinkClass('/custom-tour')}>
+            Build My Trip
+          </Link>
+          <Link to="/gallery" className={navLinkClass('/gallery')}>
+            Gallery
+          </Link>
+          <Link to="/contact" className={navLinkClass('/contact')}>
+            Contact
+          </Link>
+        </nav>
+
+        <Link
+          to="/contact"
+          className="hidden md:inline-flex items-center rounded-md bg-lapis px-5 py-2 text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-lapis-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+        >
+          Enquire Now
+        </Link>
+
+        {/* Mobile Menu Dialog */}
+        <BaseDialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
+          <BaseDialog.Trigger
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="inline-flex size-10 items-center justify-center rounded-md text-white transition-colors duration-150 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold md:hidden cursor-pointer"
+          >
+            {mobileOpen ? (
+              <X className="size-6" aria-hidden="true" />
+            ) : (
+              <Menu className="size-6" aria-hidden="true" />
+            )}
+          </BaseDialog.Trigger>
+
+          <BaseDialog.Portal>
+            <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-navy/75 animate-in fade-in-0 duration-150 ease-out md:hidden" />
+            <BaseDialog.Viewport className="fixed inset-0 z-50 flex justify-end md:hidden">
+              <BaseDialog.Popup className="flex h-dvh w-full max-w-xs flex-col bg-navy px-6 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-white shadow-xl outline-none animate-in fade-in-0 duration-150 ease-out">
+                <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                    <BaseDialog.Title className="font-serif text-lg font-normal text-white">
+                      Samye Travels
+                    </BaseDialog.Title>
+                    <BaseDialog.Close
+                      aria-label="Close navigation menu"
+                      className="inline-flex size-9 items-center justify-center rounded-md text-white/80 transition-colors duration-150 hover:bg-white/10 hover:text-white cursor-pointer"
+                    >
+                      <X className="size-5" aria-hidden="true" />
+                    </BaseDialog.Close>
+                </div>
+
+                <nav aria-label="Mobile navigation" className="mt-6 flex flex-col gap-4">
+                  {[
+                    ...NAV_ITEMS.slice(0, 2),
+                    { to: '/packages', label: 'Packages' },
+                    ...NAV_ITEMS.slice(2),
+                  ].map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        'rounded-md px-2 py-1.5 text-base font-medium no-underline transition-colors duration-150',
+                        location.pathname === item.to
+                          ? 'bg-white/10 text-gold'
+                          : 'text-white/85 hover:text-gold'
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </nav>
+
+                <div className="mt-auto pt-6">
+                  <Link
+                    to="/contact"
+                    onClick={() => setMobileOpen(false)}
+                    className="block w-full rounded-md bg-lapis px-5 py-3 text-center text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-lapis-hover"
+                  >
+                    Enquire Now
+                  </Link>
+                </div>
+              </BaseDialog.Popup>
+            </BaseDialog.Viewport>
+          </BaseDialog.Portal>
+        </BaseDialog.Root>
+      </div>
+    </header>
   );
 }

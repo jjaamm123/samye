@@ -1,55 +1,34 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, ArrowLeft } from 'lucide-react';
-import '../App.css';
+import { Tabs } from '@base-ui/react/tabs';
+import { MapPin, ArrowLeft, ArrowRight, Image as ImageIcon } from 'lucide-react';
 import Navbar from '../components/Navbar';
-import Loader from '../components/Loader';
+import { CardGridSkeleton } from '../components/ui/Skeleton';
+import { LightboxDialog } from '../components/ui/LightboxDialog';
+import { cn } from '../lib/cn';
 
-// ─── Animation Variants ───────────────────────────────────────────────────────
-const cardVariant = {
-  hidden: { opacity: 0, y: 28, scale: 0.97 },
-  visible: (i) => ({
-    opacity: 1, y: 0, scale: 1,
-    transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: i * 0.06 }
-  })
-};
-
-const fadeSlide = {
-  hidden:   { opacity: 0, x: 24 },
-  visible:  { opacity: 1, x: 0,  transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } },
-  exit:     { opacity: 0, x: -24, transition: { duration: 0.25 } }
-};
-
-// ─── Country meta (emoji + accent color) ────────────────────────────────────
-const COUNTRY_META = {
-  Nepal: { emoji: '🇳🇵' },
-  Tibet: { emoji: '🏔️' },
-  India: { emoji: '🇮🇳' },
-};
-
-// ─── Main Gallery Component ───────────────────────────────────────────────────
 function Gallery() {
-  const [galleryItems, setGalleryItems]         = useState([]);
-  const [loading, setLoading]                   = useState(true);
-  const [error, setError]                       = useState(null);
+  const [galleryItems, setGalleryItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Navigation state
   const [selectedLocation, setSelectedLocation] = useState(null);
-  const [activeCategory, setActiveCategory]     = useState('Scenic Views');
+  const [activeCategory, setActiveCategory] = useState('Scenic Views');
+  const [lightboxIndex, setLightboxIndex] = useState(null);
 
-  // Lightbox
-  const [lightboxIndex, setLightboxIndex]       = useState(null);
-
-  // ── Fetch ──────────────────────────────────────────────────────────────────
   useEffect(() => {
-    axios.get(`${import.meta.env.VITE_API_URL}/api/gallery`)
-      .then(r => {
+    axios
+      .get(`${import.meta.env.VITE_API_URL}/api/gallery`)
+      .then((r) => {
         const data = r.data;
-        const arr = Array.isArray(data)         ? data
-                : Array.isArray(data?.gallery)   ? data.gallery
-                : Array.isArray(data?.data)      ? data.data
-                : [];
+        const arr = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.gallery)
+            ? data.gallery
+            : Array.isArray(data?.data)
+              ? data.data
+              : [];
         setGalleryItems(arr);
         setLoading(false);
       })
@@ -59,11 +38,10 @@ function Gallery() {
       });
   }, []);
 
-  // ── Client-side grouping: country → location → items ──────────────────────
   const safeItems = Array.isArray(galleryItems) ? galleryItems : [];
 
   const grouped = safeItems.reduce((acc, item) => {
-    const country  = item.country  || 'Nepal';
+    const country = item.country || 'Nepal';
     const location = item.location || 'Other';
     if (!acc[country]) acc[country] = {};
     if (!acc[country][location]) acc[country][location] = [];
@@ -73,30 +51,15 @@ function Gallery() {
 
   const countries = Object.keys(grouped);
 
-  // ── Items shown in subpage (filtered by location + category) ──────────────
   const subpageItems = selectedLocation
-    ? safeItems.filter(item =>
-        item.location === selectedLocation &&
-        item.category === activeCategory
-      )
+    ? safeItems.filter(
+      (item) =>
+        item.location === selectedLocation && item.category === activeCategory
+    )
     : [];
 
-  // Pool of images in subpage for lightbox cycling
-  const lightboxPool = subpageItems.filter(i => i.mediaType === 'image');
+  const lightboxPool = subpageItems.filter((i) => i.mediaType === 'image');
 
-  // ── Lightbox keyboard nav ──────────────────────────────────────────────────
-  useEffect(() => {
-    const handleKey = e => {
-      if (lightboxIndex === null) return;
-      if (e.key === 'Escape')     setLightboxIndex(null);
-      if (e.key === 'ArrowRight') setLightboxIndex(i => (i + 1) % lightboxPool.length);
-      if (e.key === 'ArrowLeft')  setLightboxIndex(i => (i - 1 + lightboxPool.length) % lightboxPool.length);
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [lightboxIndex, lightboxPool.length]);
-
-  // ── Navigate into a sublocation ───────────────────────────────────────────
   const handleSelectLocation = (location) => {
     setActiveCategory('Scenic Views');
     setLightboxIndex(null);
@@ -110,323 +73,296 @@ function Gallery() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // ── Open lightbox for images only ─────────────────────────────────────────
   const openLightbox = (item) => {
     if (item.mediaType !== 'image') return;
-    const idx = lightboxPool.findIndex(p => p._id === item._id);
+    const idx = lightboxPool.findIndex((p) => p._id === item._id);
     if (idx !== -1) setLightboxIndex(idx);
   };
 
-  // ─────────────────────────────────────────────────────────────────────────
-  return (
-    <div className="app-wrapper min-h-screen bg-[#fbf9f5]">
+  const alternateCategory =
+    activeCategory === 'Scenic Views' ? 'Customer Moments' : 'Scenic Views';
 
-      {/* ── NAVBAR ── */}
+  return (
+    <div className="min-h-dvh w-full bg-cream">
       <Navbar />
 
-      {/* ── HERO ── */}
-      <div
-        className="packages-hero"
-        style={{ backgroundImage: `url('https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1920&q=80')` }}
+      {/* Hero */}
+      <section
+        className="relative flex min-h-[44dvh] w-full flex-col items-center justify-center bg-navy bg-cover bg-center px-6 pt-28 pb-14 text-center"
+        style={{
+          backgroundImage:
+            "url('https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1920&q=80')",
+        }}
       >
-        <div className="packages-hero-overlay" />
-        <motion.div
-          className="packages-hero-content"
-          initial={{ opacity: 0, y: 32 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <span className="packages-hero-eyebrow" style={{ letterSpacing: '2px', textTransform: 'uppercase', fontSize: '0.85rem' }}>
-            Visual Journey
-          </span>
-          <h1 className="packages-hero-title" style={{ fontWeight: '700', letterSpacing: '-1px' }}>Our Gallery</h1>
-          <p className="packages-hero-sub" style={{ fontSize: '1.2rem', fontWeight: '300' }}>
-            Moments frozen in time. Explore breathtaking landscapes, thrilling adventures, and the smiles of our past travelers.
-          </p>
-        </motion.div>
-      </div>
+        <div className="absolute inset-0 bg-navy/60" aria-hidden="true" />
+        <div className="relative z-10 max-w-2xl text-white">
+            <span className="mb-3 inline-block rounded border border-gold/50 px-3.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
+              Visual Journey
+            </span>
+              <h1 className="font-serif text-4xl font-normal tracking-tight text-white md:text-5xl text-balance">
+                Our Gallery
+              </h1>
+              <p className="mt-3 text-base text-white/85 md:text-lg text-pretty">
+                Moments across the Himalayas. Explore mountain landscapes, expeditions, and traveler stories.
+              </p>
+            </div>
+          </section>
 
-      {/* ── MAIN CONTENT ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            {loading && <CardGridSkeleton count={8} />}
 
-        {/* Loading / Error / Empty */}
-        {loading && <Loader message="Loading visual collection..." />}
-        {error   && <p className="text-center text-red-500 py-20 text-lg">{error}</p>}
-        {!loading && !error && safeItems.length === 0 && (
-          <p className="text-center text-[#64748b] py-20 text-lg">No gallery items yet. Check back soon!</p>
-        )}
+            {error && (
+              <div className="rounded-xl border border-crimson/30 bg-white p-10 text-center text-sm font-semibold text-crimson">
+                {error}
+              </div>
+            )}
 
-        <AnimatePresence mode="wait">
-
-          {/* ════════════════════════════════════════════
-              MAIN VIEW — Country → Sublocation Folders
-          ════════════════════════════════════════════ */}
-          {!selectedLocation && !loading && !error && safeItems.length > 0 && (
-            <motion.div
-              key="main-view"
-              variants={fadeSlide}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              className="space-y-16"
-            >
-              {countries.map(country => {
-                const locationMap   = grouped[country];
-                const locationNames = Object.keys(locationMap);
-                const meta          = COUNTRY_META[country] || { emoji: '🌏' };
-                const totalItems    = Object.values(locationMap).reduce((sum, arr) => sum + arr.length, 0);
-
-                return (
-                  <section key={country}>
-                    {/* Country Header */}
-                    <div className="flex items-center gap-3 mb-8 pb-4 border-b border-[#e2d9cc]">
-                      <span className="text-4xl">{meta.emoji}</span>
-                      <div>
-                        <h2 className="font-serif text-3xl text-[#1a1a1a]">{country}</h2>
-                        <p className="text-sm text-[#9c826b] mt-0.5">
-                          {locationNames.length} {locationNames.length === 1 ? 'location' : 'locations'} · {totalItems} items
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Sublocation Folder Carousel */}
-                    <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                      {locationNames.map(locationName => {
-                        const items    = locationMap[locationName];
-                        const coverUrl = (items.find(i => i.mediaType === 'image') || items[0])?.mediaUrl;
-
-                        return (
-                          <div
-                            key={locationName}
-                            role="button"
-                            tabIndex={0}
-                            aria-label={`Open ${locationName} gallery`}
-                            onClick={() => handleSelectLocation(locationName)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                handleSelectLocation(locationName);
-                              }
-                            }}
-                            className="flex-none w-[80%] sm:w-[45%] md:w-[30%] lg:w-[22%] h-64 relative rounded-2xl overflow-hidden cursor-pointer group shadow-sm snap-start border border-[#e2d9cc] hover:shadow-xl transition-shadow duration-300"
-                          >
-                            {/* Cover image */}
-                            {coverUrl ? (
-                              <img
-                                src={coverUrl}
-                                alt={locationName}
-                                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                              />
-                            ) : (
-                              <div className="absolute inset-0 bg-[#e2d9cc]" />
-                            )}
-
-                            {/* Gradient overlay */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10" />
-
-                            {/* Folder text */}
-                            <div className="absolute bottom-4 left-4 z-20">
-                              <div className="flex items-center gap-1.5 mb-1">
-                                <MapPin size={11} className="text-[#eeddaa]" />
-                                <span className="text-[#eeddaa] text-xs uppercase tracking-widest font-semibold">{country}</span>
-                              </div>
-                              <h3 className="text-white font-serif text-xl leading-snug">{locationName}</h3>
-                              <p className="text-gray-300 text-sm mt-0.5">{items.length} {items.length === 1 ? 'Item' : 'Items'}</p>
-                            </div>
-
-                            {/* Hover arrow cue */}
-                            <div className="absolute top-4 right-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                              <div className="bg-white/20 backdrop-blur-sm rounded-full p-2">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                  <line x1="5" y1="12" x2="19" y2="12" />
-                                  <polyline points="12 5 19 12 12 19" />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                );
-              })}
-            </motion.div>
-          )}
-
-          {/* ════════════════════════════════════════════
-              SUBLOCATION SUBPAGE VIEW
-          ════════════════════════════════════════════ */}
-          {selectedLocation && (
-            <motion.div
-              key={`subpage-${selectedLocation}`}
-              variants={fadeSlide}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-            >
-              {/* Back button */}
-              <button
-                onClick={handleBack}
-                className="inline-flex items-center gap-2 text-[#9c826b] hover:text-[#6b5c4e] font-medium text-sm mb-10 transition-colors group"
-              >
-                <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
-                Back to All Destinations
-              </button>
-
-              {/* Subpage Header */}
-              <div className="text-center mb-10">
-                <span className="text-sm font-semibold tracking-widest text-[#9c826b] uppercase">Gallery</span>
-                <h2 className="font-serif text-4xl text-[#1a1a1a] mt-2">{selectedLocation}</h2>
-                <p className="text-[#64748b] mt-2 text-sm">
-                  {(() => {
-                    const locCount = safeItems.filter(i => i.location === selectedLocation).length;
-                    return `${locCount} ${locCount === 1 ? 'item' : 'items'} in this location`;
-                  })()}
+            {!loading && !error && safeItems.length === 0 && (
+              <div className="rounded-xl border border-dashed border-sand bg-white p-14 text-center">
+                <ImageIcon className="mx-auto mb-3 size-10 text-muted-ink/60" aria-hidden="true" />
+                <p className="text-base font-medium text-navy text-pretty">
+                  No gallery items yet. Explore our packages while new photos are curated.
                 </p>
-              </div>
-
-              {/* Category Pill Filters — Scenic Views & Customer Moments only */}
-              <div className="flex justify-center gap-3 mb-10 flex-wrap">
-                {['Scenic Views', 'Customer Moments'].map(cat => (
-                  <button
-                    key={cat}
-                    onClick={() => { setActiveCategory(cat); setLightboxIndex(null); }}
-                    className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all border ${
-                      activeCategory === cat
-                        ? 'bg-[#1a1a1a] text-white border-[#1a1a1a]'
-                        : 'bg-white text-[#4a4238] border-[#e2d9cc] hover:border-[#9c826b]'
-                    }`}
-                  >
-                    {cat}
-                    <span className="ml-2 text-xs opacity-60">
-                      ({safeItems.filter(i => i.location === selectedLocation && i.category === cat).length})
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              {/* Empty state */}
-              {subpageItems.length === 0 && (
-                <p className="text-center text-[#64748b] py-16 text-lg">No media in this category yet.</p>
-              )}
-
-              {/* Media Grid — images + videos together */}
-              {subpageItems.length > 0 && (
-                <motion.div
-                  key={`${selectedLocation}-${activeCategory}`}
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
-                  initial="hidden"
-                  animate="visible"
-                  variants={{ visible: { transition: { staggerChildren: 0.06 } } }}
+                <Link
+                  to="/packages"
+                  className="mt-5 inline-flex items-center rounded-lg bg-lapis px-5 py-2.5 text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-lapis-hover"
                 >
-                  {subpageItems.map((item, index) => (
-                    <motion.div
-                      key={item._id}
-                      custom={index}
-                      variants={cardVariant}
-                      role={item.mediaType === 'image' ? 'button' : undefined}
-                      tabIndex={item.mediaType === 'image' ? 0 : undefined}
-                      aria-label={item.mediaType === 'image' ? `View ${item.title}` : undefined}
-                      onClick={() => openLightbox(item)}
-                      onKeyDown={(e) => {
-                        if (item.mediaType === 'image' && (e.key === 'Enter' || e.key === ' ')) {
-                          e.preventDefault();
-                          openLightbox(item);
-                        }
-                      }}
-                      className={`relative rounded-2xl overflow-hidden bg-[#e2d9cc] shadow-sm border border-[#e2d9cc] group ${
-                        item.mediaType === 'image' ? 'cursor-pointer hover:shadow-xl transition-shadow duration-300' : ''
-                      }`}
-                      style={{ aspectRatio: item.mediaType === 'video' ? 'auto' : '1 / 1' }}
-                    >
-                      {/* Image */}
-                      {item.mediaType === 'image' && (
-                        <>
-                          <img
-                            src={item.mediaUrl}
-                            alt={item.title}
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                            loading="lazy"
-                          />
-                          {/* Hover "View" cue */}
-                          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                            <span className="bg-white/90 text-[#1a1a1a] px-4 py-2 rounded-full text-xs font-semibold shadow-sm backdrop-blur-sm uppercase tracking-wide">View</span>
-                          </div>
-                          {/* Bottom caption */}
-                          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent px-4 pt-10 pb-4 pointer-events-none">
-                            <p className="text-white font-semibold text-sm leading-snug">{item.title}</p>
-                            <p className="text-gray-300 text-xs mt-0.5 flex items-center gap-1">
-                              <MapPin size={10} /> {item.location}
-                            </p>
-                          </div>
-                        </>
-                      )}
-
-                      {/* Video */}
-                      {item.mediaType === 'video' && (
-                        <video
-                          src={item.mediaUrl}
-                          controls
-                          className="w-full block rounded-2xl"
-                        />
-                      )}
-                    </motion.div>
-                  ))}
-                </motion.div>
-              )}
-            </motion.div>
-          )}
-
-        </AnimatePresence>
-      </div>
-
-      {/* ── LIGHTBOX ─────────────────────────────────────────────────────────── */}
-      <AnimatePresence>
-        {lightboxIndex !== null && lightboxPool[lightboxIndex] && (
-          <motion.div
-            className="lightbox-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setLightboxIndex(null)}
-          >
-            <motion.div
-              className="lightbox-content"
-              initial={{ scale: 0.88, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.88, opacity: 0 }}
-              transition={{ type: 'spring', damping: 22, stiffness: 320 }}
-              onClick={e => e.stopPropagation()}
-            >
-              <button type="button" aria-label="Close lightbox" className="lightbox-close" onClick={() => setLightboxIndex(null)}>✕</button>
-              <img
-                src={lightboxPool[lightboxIndex].mediaUrl}
-                alt={lightboxPool[lightboxIndex].title}
-                className="lightbox-image"
-              />
-              <div style={{ position: 'absolute', top: 'calc(100% + 12px)', color: 'white', textAlign: 'center', width: '100%' }}>
-                <h3 style={{ margin: '0 0 4px', fontFamily: "'Playfair Display', serif" }}>
-                  {lightboxPool[lightboxIndex].title}
-                </h3>
-                <p style={{ margin: 0, color: '#cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: '0.88rem' }}>
-                  <MapPin size={13} /> {lightboxPool[lightboxIndex].location}
-                </p>
+                  Explore Packages
+                </Link>
               </div>
-              {lightboxPool.length > 1 && (
-                <>
-                  <button type="button" aria-label="Previous image" className="lightbox-nav lightbox-nav-prev" onClick={() => setLightboxIndex(i => (i - 1 + lightboxPool.length) % lightboxPool.length)}>‹</button>
-                  <button type="button" aria-label="Next image" className="lightbox-nav lightbox-nav-next" onClick={() => setLightboxIndex(i => (i + 1) % lightboxPool.length)}>›</button>
-                  <span className="lightbox-counter">{lightboxIndex + 1} / {lightboxPool.length}</span>
-                </>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            )}
 
-    </div>
-  );
+            {/* Main View: Country -> Location Folders */}
+            {!selectedLocation && !loading && !error && safeItems.length > 0 && (
+              <div className="space-y-14">
+                {countries.map((country) => {
+                  const locationMap = grouped[country];
+                  const locationNames = Object.keys(locationMap);
+                  const totalItems = Object.values(locationMap).reduce(
+                    (sum, arr) => sum + arr.length,
+                    0
+                  );
+
+                  return (
+                    <section key={country}>
+                      <div className="mb-6 flex items-center gap-3.5 border-b border-sand pb-3">
+                          <span className="rounded-md bg-lapis/10 px-2.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                            {country.slice(0, 2).toUpperCase()}
+                          </span>
+                          <div>
+                              <h2 className="font-serif text-2xl font-normal text-navy md:text-3xl text-balance">
+                                {country}
+                              </h2>
+                                <p className="font-sans text-xs font-medium uppercase tracking-[0.15em] text-muted-ink tabular-nums">
+                                  {locationNames.length}{' '}
+                                  {locationNames.length === 1 ? 'location' : 'locations'} ·{' '}
+                                  {totalItems} {totalItems === 1 ? 'item' : 'items'}
+                                </p>
+                              </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                            {locationNames.map((locationName) => {
+                              const items = locationMap[locationName];
+                              const coverUrl = (
+                                items.find((i) => i.mediaType === 'image') || items[0]
+                              )?.mediaUrl;
+
+                              return (
+                                <button
+                                  key={locationName}
+                                  type="button"
+                                  onClick={() => handleSelectLocation(locationName)}
+                                  className="group flex flex-col overflow-hidden rounded-xl border border-sand bg-white text-left shadow-sm transition-shadow duration-150 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis cursor-pointer"
+                                >
+                                  <div className="aspect-[4/3] w-full overflow-hidden bg-sand/40">
+                                    {coverUrl ? (
+                                      <img
+                                        src={coverUrl}
+                                        alt={locationName}
+                                        loading="lazy"
+                                        className="size-full object-cover"
+                                      />
+                                    ) : (
+                                      <div className="flex size-full items-center justify-center bg-ivory text-xs text-muted-ink">
+                                        No preview
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  <div className="flex w-full items-center justify-between gap-3 p-4">
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                                          <MapPin className="size-3 shrink-0" aria-hidden="true" />
+                                          <span className="truncate">{country}</span>
+                                        </div>
+                                          <h3 className="mt-0.5 truncate font-serif text-lg font-normal text-navy">
+                                            {locationName}
+                                          </h3>
+                                            <p className="mt-0.5 font-sans text-xs uppercase tracking-[0.15em] text-muted-ink tabular-nums">
+                                              {items.length} {items.length === 1 ? 'Item' : 'Items'}
+                                            </p>
+                                          </div>
+                                          <ArrowRight
+                                            className="size-4 shrink-0 text-muted-ink transition-colors duration-150 group-hover:text-lapis"
+                                            aria-hidden="true"
+                                          />
+                                      </div>
+                                    </button>
+                                    );
+                    })}
+                                  </div>
+                                </section>
+                              );
+                            })}
+                          </div>
+        )}
+
+                          {/* Sublocation View */}
+                          {selectedLocation && (
+                            <div>
+                              <button
+                                type="button"
+                                onClick={handleBack}
+                                className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-lapis transition-colors duration-150 hover:text-navy cursor-pointer"
+                              >
+                                <ArrowLeft className="size-4" aria-hidden="true" />
+                                Back to All Destinations
+                              </button>
+
+                              <div className="mb-8 text-center">
+                                  <span className="font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                                    Gallery
+                                  </span>
+                                    <h2 className="mt-1.5 font-serif text-3xl font-normal text-navy md:text-4xl text-balance">
+                                      {selectedLocation}
+                                    </h2>
+                                      <p className="mt-2 font-sans text-xs font-medium uppercase tracking-[0.15em] text-muted-ink tabular-nums">
+                                        {(() => {
+                                          const locCount = safeItems.filter(
+                                            (i) => i.location === selectedLocation
+                                          ).length;
+                                          return `${locCount} ${locCount === 1 ? 'item' : 'items'} in this location`;
+                                        })()}
+                                      </p>
+                                    </div>
+
+                                    <div className="mb-10 flex justify-center">
+                                      <Tabs.Root
+                                        value={activeCategory}
+                                        onValueChange={(val) => {
+                                          setActiveCategory(val);
+                                          setLightboxIndex(null);
+                                        }}
+                                      >
+                                        <Tabs.List className="inline-flex flex-wrap justify-center gap-2 rounded-xl border border-sand bg-white p-1.5 shadow-xs">
+                                          {['Scenic Views', 'Customer Moments'].map((cat) => {
+                                            const count = safeItems.filter(
+                                              (i) => i.location === selectedLocation && i.category === cat
+                                            ).length;
+                                            const active = activeCategory === cat;
+                                            return (
+                                              <Tabs.Tab
+                                                key={cat}
+                                                value={cat}
+                                                className={cn(
+                                                  'rounded-lg px-5 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis cursor-pointer',
+                                                  active
+                                                    ? 'bg-lapis text-white'
+                                                    : 'text-slate-ink hover:text-navy'
+                                                )}
+                                              >
+                                                {cat}
+                                                <span className="ml-1.5 text-xs opacity-80 tabular-nums">
+                                                  ({count})
+                                                </span>
+                                              </Tabs.Tab>
+                                            );
+                                          })}
+                                        </Tabs.List>
+                                      </Tabs.Root>
+                                    </div>
+
+                                    {subpageItems.length === 0 && (
+                                      <div className="rounded-xl border border-dashed border-sand bg-white p-12 text-center">
+                                        <p className="text-base font-medium text-navy text-pretty">
+                                          No media in {activeCategory} yet.
+                                        </p>
+                                        <button
+                                          type="button"
+                                          onClick={() => setActiveCategory(alternateCategory)}
+                                          className="mt-4 rounded-lg bg-lapis px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-lapis-hover cursor-pointer"
+                                        >
+                                          View {alternateCategory}
+                                        </button>
+                                      </div>
+                                    )}
+
+                                    {subpageItems.length > 0 && (
+                                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                                        {subpageItems.map((item) =>
+                                          item.mediaType === 'image' ? (
+                                            <button
+                                              key={item._id}
+                                              type="button"
+                                              onClick={() => openLightbox(item)}
+                                              aria-label={`View ${item.title}`}
+                                              className="group flex flex-col overflow-hidden rounded-xl border border-sand bg-white text-left shadow-sm transition-shadow duration-150 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis cursor-pointer"
+                                            >
+                                              <div className="aspect-square w-full overflow-hidden bg-sand/40">
+                                                <img
+                                                  src={item.mediaUrl}
+                                                  alt={item.title}
+                                                  loading="lazy"
+                                                  className="size-full object-cover"
+                                                />
+                                              </div>
+                                              <div className="w-full p-4">
+                                                  <p className="truncate font-serif text-base font-normal text-navy">
+                                                    {item.title}
+                                                  </p>
+                                                  <p className="mt-1 flex items-center gap-1 truncate text-xs text-muted-ink">
+                                                    <MapPin className="size-3 shrink-0 text-lapis" aria-hidden="true" />
+                                                    <span className="truncate">{item.location}</span>
+                                                  </p>
+                                              </div>
+                                            </button>
+                                          ) : (
+                                            <div
+                                              key={item._id}
+                                              className="flex flex-col overflow-hidden rounded-xl border border-sand bg-white shadow-sm"
+                                            >
+                                              <video
+                                                src={item.mediaUrl}
+                                                controls
+                                                className="aspect-square w-full bg-navy object-cover"
+                                              />
+                                              <div className="p-4">
+                                                  <p className="truncate font-serif text-base font-normal text-navy">
+                                                    {item.title}
+                                                  </p>
+                                                  <p className="mt-1 flex items-center gap-1 truncate text-xs text-muted-ink">
+                                                    <MapPin className="size-3 shrink-0 text-lapis" aria-hidden="true" />
+                                                    <span className="truncate">{item.location}</span>
+                                                  </p>
+                                              </div>
+                                            </div>
+                                          )
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+        )}
+                                </main>
+
+                                <LightboxDialog
+                                  items={lightboxPool}
+                                  activeIndex={lightboxIndex}
+                                  onClose={() => setLightboxIndex(null)}
+                                  onChangeIndex={setLightboxIndex}
+                                />
+                              </div>
+                              );
 }
 
-export default Gallery;
+                              export default Gallery;

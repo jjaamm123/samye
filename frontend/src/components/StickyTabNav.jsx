@@ -1,63 +1,69 @@
-// src/components/StickyTabNav.jsx
-// Editorial sticky horizontal tab navigation.
-// Sticks to top after scrolling past hero; active tab tracked via IntersectionObserver.
 import { useEffect, useState } from 'react';
+import { cn } from '../lib/cn';
 
 function StickyTabNav({ tabs }) {
   const [activeId, setActiveId] = useState(tabs[0]?.id || '');
 
-  // Track which section is in view
   useEffect(() => {
     const sectionEls = tabs
-      .map(t => document.getElementById(t.id))
+      .map((t) => document.getElementById(t.id))
       .filter(Boolean);
 
-    if (!sectionEls.length) return;
+    if (!sectionEls.length) return undefined;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        // Pick the first entry that is intersecting (topmost visible section)
         const visible = entries
-          .filter(e => e.isIntersecting)
+          .filter((e) => e.isIntersecting)
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible.length > 0) {
           setActiveId(visible[0].target.id);
         }
       },
       {
-        // Trigger when section is within the top 40% of viewport
         rootMargin: '-80px 0px -55% 0px',
-        threshold:  0,
+        threshold: 0,
       }
     );
 
-    sectionEls.forEach(el => observer.observe(el));
+    sectionEls.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [tabs]);
 
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
     if (!el) return;
-    // Account for sticky nav height (~56px) + fixed top navbar (~64px)
     const offset = el.getBoundingClientRect().top + window.scrollY - 120;
     window.scrollTo({ top: offset, behavior: 'smooth' });
     setActiveId(id);
   };
 
   return (
-    <nav className="ed-tab-nav" aria-label="Page sections">
-      <div className="ed-tab-nav-inner">
-        {tabs.map(tab => (
-          <button
-            key={tab.id}
-            id={`tab-${tab.id}`}
-            className={`ed-tab-btn ${activeId === tab.id ? 'ed-tab-btn--active' : ''}`}
-            onClick={() => scrollToSection(tab.id)}
-            aria-current={activeId === tab.id ? 'true' : undefined}
-          >
-            {tab.label}
-          </button>
-        ))}
+    <nav
+      className="sticky top-16 z-30 border-b border-sand bg-white"
+      aria-label="Page sections"
+    >
+      <div className="mx-auto flex max-w-7xl overflow-x-auto px-4 md:px-8">
+        {tabs.map((tab) => {
+          const isActive = activeId === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              id={`tab-${tab.id}`}
+              onClick={() => scrollToSection(tab.id)}
+              aria-current={isActive ? 'true' : undefined}
+              className={cn(
+                'relative shrink-0 border-b-2 px-5 py-4 font-sans text-xs font-semibold uppercase tracking-[0.15em] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis cursor-pointer',
+                isActive
+                  ? 'border-lapis text-navy'
+                  : 'border-transparent text-muted-ink hover:text-navy'
+              )}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
     </nav>
   );
