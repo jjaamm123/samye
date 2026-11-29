@@ -40,7 +40,7 @@ function PriceDisplay({ price, className = '', size = 'md' }) {
           className
         )}
       >
-          <span className="font-sans text-[0.75em] font-medium opacity-75">
+          <span className="font-sans text-xs font-medium opacity-75">
             Starting from
           </span>
           <span>{formattedAmount}</span>
