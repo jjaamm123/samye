@@ -18,6 +18,7 @@ export function DialogContent({
   className,
   showCloseButton = true,
   closeLabel = 'Close modal',
+  closeButtonClassName,
 }) {
   return (
     <BaseDialog.Portal>
@@ -25,14 +26,17 @@ export function DialogContent({
       <BaseDialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <BaseDialog.Popup
           className={cn(
-            'relative w-full max-w-lg rounded-xl border border-sand bg-white text-ink shadow-xl outline-none animate-in fade-in-0 zoom-in-95 duration-150 ease-out',
+            'relative w-full max-w-lg rounded-xl border border-sand bg-ivory text-ink shadow-xl outline-none animate-in fade-in-0 zoom-in-95 duration-150 ease-out',
             className
           )}
         >
           {showCloseButton && (
             <BaseDialog.Close
               aria-label={closeLabel}
-              className="absolute top-3.5 right-3.5 z-10 inline-flex size-9 items-center justify-center rounded-lg border border-sand bg-ivory text-slate-ink transition-colors duration-150 hover:bg-sand/50 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis cursor-pointer"
+              className={cn(
+                'absolute top-3.5 right-3.5 z-10 inline-flex size-9 items-center justify-center rounded-lg border border-sand bg-cream text-slate-ink transition-colors duration-150 hover:bg-sand/50 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal cursor-pointer',
+                closeButtonClassName
+              )}
             >
               <X className="size-4" aria-hidden="true" />
             </BaseDialog.Close>

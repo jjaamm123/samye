@@ -3,6 +3,7 @@ import axios from 'axios';
 import Navbar from '../components/Navbar';
 import TourCard from '../components/TourCard';
 import { CardGridSkeleton } from '../components/ui/Skeleton';
+import { ResetCycleIcon } from '../components/ui/CtaIcons';
 import { cn } from '../lib/cn';
 
 function Tours() {
@@ -67,7 +68,7 @@ function Tours() {
           <input
             type="text"
             aria-label="Search tours by name or destination"
-            className="flex-1 rounded-lg border border-sand bg-white px-4 py-2.5 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+            className="flex-1 rounded-lg border border-sand bg-ivory px-4 py-2.5 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
             placeholder="Search tours by name or destination..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -81,8 +82,8 @@ function Tours() {
                 className={cn(
                   'rounded-full border px-4 py-1.5 text-xs font-bold transition-colors duration-150 cursor-pointer',
                   activeTab === tab
-                    ? 'border-lapis bg-lapis text-white'
-                    : 'border-sand bg-white text-slate-ink hover:border-lapis hover:text-lapis'
+                    ? 'border-royal bg-royal text-white'
+                    : 'border-sand bg-ivory text-slate-ink hover:border-royal hover:text-royal'
                 )}
               >
                 {tab}
@@ -99,12 +100,12 @@ function Tours() {
           />
         )}
         {error && (
-          <p className="rounded-xl border border-crimson/30 bg-white p-8 text-center text-sm font-semibold text-crimson">
+          <p className="rounded-xl border border-crimson/30 bg-ivory p-8 text-center text-sm font-semibold text-crimson">
             {error}
           </p>
         )}
         {!loading && !error && filteredTours.length === 0 && (
-          <div className="rounded-xl border border-dashed border-sand bg-white p-12 text-center">
+          <div className="rounded-xl border border-dashed border-sand bg-ivory p-12 text-center">
             <p className="text-sm text-slate-ink">
               No tours match your search.
             </p>
@@ -114,8 +115,9 @@ function Tours() {
                 setSearchQuery('');
                 setActiveTab('All');
               }}
-              className="mt-4 rounded-lg bg-lapis px-5 py-2 text-sm font-semibold text-white hover:bg-lapis-hover cursor-pointer"
+              className="cta-brand mt-4 inline-flex items-center gap-2 rounded-md px-5 py-2 text-sm font-semibold cursor-pointer"
             >
+              <ResetCycleIcon className="size-5 shrink-0" />
               Reset Filters
             </button>
           </div>

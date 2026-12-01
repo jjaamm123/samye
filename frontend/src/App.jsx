@@ -39,7 +39,7 @@ function PublicLayout() {
         onClick={scrollToTop}
         aria-label="Scroll to top"
         className={cn(
-          'fixed right-[calc(1.5rem+env(safe-area-inset-right))] bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-40 inline-flex size-11 items-center justify-center rounded-full bg-lapis text-white shadow-lg transition-all duration-150 hover:bg-lapis-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer',
+          'fixed right-[calc(1.5rem+env(safe-area-inset-right))] bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-40 inline-flex size-11 items-center justify-center rounded-full bg-royal text-white shadow-lg transition-all duration-150 hover:bg-royal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer',
           showScrollTop
             ? 'translate-y-0 opacity-100'
             : 'pointer-events-none translate-y-3 opacity-0'

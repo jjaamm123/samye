@@ -20,29 +20,29 @@ function TourDetails() {
           tour.price?.displayType === 'por';
         if (isPOR) {
           return (
-              <div className="font-serif text-2xl font-normal text-navy">
-                Price on Request
-              </div>
-              );
+            <div className="font-serif text-2xl font-normal text-gold">
+              Price on Request
+            </div>
+          );
         }
-              return (
+        return (
           <>
-                  <span className="mb-1 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
-                    Starting from
-                  </span>
-                    <div className="font-serif text-3xl font-normal text-navy tabular-nums">
-                      USD {tour.price?.amount ?? tour.price}
-                    </div>
-                    {tour.localPrice && (
-                      <div className="mt-1 text-sm text-muted-ink tabular-nums">
-                        NPR {tour.localPrice}
-                      </div>
-                    )}
-                  </>
-                  );
+            <span className="mb-1 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
+              Starting from
+            </span>
+            <div className="font-serif text-3xl font-normal text-gold tabular-nums">
+              USD {tour.price?.amount ?? tour.price}
+            </div>
+            {tour.localPrice && (
+              <div className="mt-1 text-sm text-gold tabular-nums">
+                NPR {tour.localPrice}
+              </div>
+            )}
+          </>
+        );
       }}
     />
-                  );
+  );
 }
 
-                  export default TourDetails;
+export default TourDetails;

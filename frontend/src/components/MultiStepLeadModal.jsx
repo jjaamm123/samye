@@ -9,8 +9,16 @@ import {
   DialogDescription,
 } from './ui/Dialog';
 import { cn } from '../lib/cn';
+import {
+  EnquireEnvelopeIcon,
+  FoldedMapIcon,
+  PaperPlaneIcon,
+} from './ui/CtaIcons';
 
 const WA_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || '';
+
+const FIELD_CLASS =
+  'w-full rounded-lg border border-gold/30 bg-navy px-3.5 py-2.5 text-sm text-gold placeholder:text-gold/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold';
 
 const GOALS = [
   { id: 'Trekking', label: 'Trekking', icon: Mountain, desc: 'High-altitude trails & summits' },
@@ -27,7 +35,7 @@ function StepDots({ current, total }) {
           key={i}
           className={cn(
             'h-2 rounded-full transition-colors duration-150',
-            i < current ? 'w-5 bg-lapis' : 'w-2 bg-sand'
+            i < current ? 'w-5 bg-royal border border-gold/40' : 'w-2 bg-navy border border-gold/25'
           )}
         />
       ))}
@@ -41,13 +49,13 @@ function SuccessState({ tripName, onClose }) {
   );
 
   return (
-    <div className="py-4 text-center">
-      <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full border-2 border-emerald-500 bg-emerald-50 text-emerald-600">
+    <div className="py-4 text-center text-gold">
+      <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full border-2 border-emerald-500/60 bg-emerald-950/50 text-emerald-400">
         <Check className="size-8" aria-hidden="true" />
       </div>
 
-      <DialogTitle className="text-2xl">Blueprint Received</DialogTitle>
-      <DialogDescription className="mx-auto mt-2.5 max-w-sm leading-relaxed">
+      <DialogTitle className="text-2xl text-gold">Blueprint Received</DialogTitle>
+      <DialogDescription className="mx-auto mt-2.5 max-w-sm leading-relaxed text-gold">
         Your bespoke blueprint is in the hands of our experts. Expect a personalised proposal within 24 hours.
       </DialogDescription>
 
@@ -65,8 +73,9 @@ function SuccessState({ tripName, onClose }) {
           <Link
             to="/contact"
             onClick={onClose}
-            className="inline-flex items-center justify-center rounded-lg bg-lapis px-6 py-3 text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-lapis-hover"
+            className="cta-brand inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-sm font-semibold no-underline"
           >
+            <EnquireEnvelopeIcon className="size-5 shrink-0" />
             Visit Contact Page
           </Link>
         )}
@@ -74,7 +83,7 @@ function SuccessState({ tripName, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          className="text-xs font-medium text-muted-ink underline underline-offset-2 hover:text-navy cursor-pointer"
+          className="text-xs font-medium text-gold underline underline-offset-2 hover:opacity-80 cursor-pointer"
         >
           Close
         </button>
@@ -162,15 +171,18 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-lg overflow-hidden p-0">
+      <DialogContent
+        className="max-w-lg overflow-hidden border border-gold/25 bg-onyx p-0 text-gold"
+        closeButtonClassName="border-gold/30 bg-onyx text-gold hover:bg-royal hover:text-gold"
+      >
         {/* Top bar */}
-        <div className="flex items-center justify-between border-b border-sand bg-ivory px-6 py-4 pr-14">
+        <div className="flex items-center justify-between border-b border-gold/20 bg-navy/60 px-6 py-4 pr-14">
           <StepDots
             current={isSuccess ? TOTAL_STEPS + 1 : currentStep}
             total={TOTAL_STEPS}
           />
           {!isSuccess && (
-            <span className="text-xs font-medium text-muted-ink tabular-nums">
+            <span className="text-xs font-medium text-gold tabular-nums">
               Step {currentStep} of {TOTAL_STEPS}
             </span>
           )}
@@ -183,10 +195,10 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
             <>
               {currentStep === 1 && (
                 <div>
-                  <DialogTitle className="text-2xl">
+                  <DialogTitle className="text-2xl text-gold">
                     What&apos;s the spirit of your journey?
                   </DialogTitle>
-                  <DialogDescription className="mt-1.5 leading-relaxed">
+                  <DialogDescription className="mt-1.5 leading-relaxed text-gold">
                     Choose the experience that resonates most so we can tailor your proposal.
                   </DialogDescription>
 
@@ -203,28 +215,20 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                           className={cn(
                             'relative flex flex-col items-start rounded-lg border p-4 text-left transition-colors duration-150 cursor-pointer',
                             active
-                              ? 'border-navy bg-navy text-white'
-                              : 'border-sand bg-white text-navy hover:border-lapis'
+                              ? 'border-gold bg-royal text-gold'
+                              : 'border-gold/25 bg-navy/70 text-gold hover:border-gold'
                           )}
                         >
                           <Icon
-                            className={cn(
-                              'mb-2.5 size-5',
-                              active ? 'text-gold' : 'text-lapis'
-                            )}
+                            className="mb-2.5 size-5 text-gold"
                             aria-hidden="true"
                           />
                           <span className="text-sm font-bold">{g.label}</span>
-                          <span
-                            className={cn(
-                              'mt-1 text-xs leading-snug',
-                              active ? 'text-white/75' : 'text-muted-ink'
-                            )}
-                          >
+                          <span className="mt-1 text-xs leading-snug text-gold/85">
                             {g.desc}
                           </span>
                           {active && (
-                            <span className="absolute top-3 right-3 flex size-5 items-center justify-center rounded-full bg-gold text-navy">
+                            <span className="absolute top-3 right-3 flex size-5 items-center justify-center rounded-full bg-gold text-royal">
                               <Check className="size-3" aria-hidden="true" />
                             </span>
                           )}
@@ -237,8 +241,8 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
 
               {currentStep === 2 && (
                 <div>
-                  <DialogTitle className="text-2xl">Logistics</DialogTitle>
-                  <DialogDescription className="mt-1.5 leading-relaxed">
+                  <DialogTitle className="text-2xl text-gold">Logistics</DialogTitle>
+                  <DialogDescription className="mt-1.5 leading-relaxed text-gold">
                     Share your timeline and group size so we can plan the right pacing.
                   </DialogDescription>
 
@@ -246,7 +250,7 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                     <div>
                       <label
                         htmlFor="logistics-dates"
-                        className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink"
+                        className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold"
                       >
                         Preferred Travel Dates *
                       </label>
@@ -256,19 +260,19 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                         placeholder="e.g. October 2026, or Oct 10 – Oct 24"
                         value={formData.travelDates}
                         onChange={(e) => setField('travelDates', e.target.value)}
-                        className="w-full rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-muted-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                        className={FIELD_CLASS}
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="logistics-size-val"
-                        className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink"
+                        className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold"
                       >
                         Group Size *
                       </label>
                       <div className="flex items-center gap-3">
-                        <div className="flex items-center overflow-hidden rounded-lg border border-sand bg-white">
+                        <div className="flex items-center overflow-hidden rounded-lg border border-gold/30 bg-navy">
                           <button
                             type="button"
                             id="logistics-size-dec"
@@ -276,7 +280,7 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                             onClick={() =>
                               setField('groupSize', Math.max(1, Number(formData.groupSize) - 1))
                             }
-                            className="inline-flex size-10 items-center justify-center bg-ivory text-base font-bold text-navy hover:bg-sand/50 cursor-pointer"
+                            className="inline-flex size-10 items-center justify-center bg-navy text-base font-bold text-gold hover:bg-royal cursor-pointer"
                           >
                             −
                           </button>
@@ -289,21 +293,21 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                             onChange={(e) =>
                               setField('groupSize', Math.max(1, Number(e.target.value)))
                             }
-                            className="w-16 border-x border-sand py-2 text-center text-sm font-bold text-navy tabular-nums focus-visible:outline-none"
+                            className="w-16 border-x border-gold/30 bg-navy py-2 text-center text-sm font-bold text-gold tabular-nums focus-visible:outline-none"
                           />
                           <button
                             type="button"
                             id="logistics-size-inc"
                             aria-label="Increase group size"
                             onClick={() => setField('groupSize', Number(formData.groupSize) + 1)}
-                            className="inline-flex size-10 items-center justify-center bg-ivory text-base font-bold text-navy hover:bg-sand/50 cursor-pointer"
+                            className="inline-flex size-10 items-center justify-center bg-navy text-base font-bold text-gold hover:bg-royal cursor-pointer"
                           >
                             +
                           </button>
                         </div>
 
                         {Number(formData.groupSize) >= 4 && (
-                          <span className="text-xs font-semibold text-emerald-700">
+                          <span className="text-xs font-semibold text-emerald-400">
                             Group discount applies!
                           </span>
                         )}
@@ -315,8 +319,8 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
 
               {currentStep === 3 && (
                 <div>
-                  <DialogTitle className="text-2xl">Almost there</DialogTitle>
-                  <DialogDescription className="mt-1.5 leading-relaxed">
+                  <DialogTitle className="text-2xl text-gold">Almost there</DialogTitle>
+                  <DialogDescription className="mt-1.5 leading-relaxed text-gold">
                     Leave your details and our expedition team will reach out within 24 hours.
                   </DialogDescription>
 
@@ -324,7 +328,7 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                     <div>
                       <label
                         htmlFor="contact-name"
-                        className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink"
+                        className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold"
                       >
                         Full Name *
                       </label>
@@ -335,14 +339,14 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                         value={formData.name}
                         onChange={(e) => setField('name', e.target.value)}
                         autoComplete="name"
-                        className="w-full rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-muted-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                        className={FIELD_CLASS}
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="contact-email"
-                        className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink"
+                        className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold"
                       >
                         Email Address *
                       </label>
@@ -353,17 +357,17 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                         value={formData.email}
                         onChange={(e) => setField('email', e.target.value)}
                         autoComplete="email"
-                        className="w-full rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-muted-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                        className={FIELD_CLASS}
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="contact-whatsapp"
-                        className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink"
+                        className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold"
                       >
                         WhatsApp Number{' '}
-                          <span className="font-normal tracking-normal normal-case text-muted-ink">
+                          <span className="font-normal tracking-normal normal-case text-gold/75">
                             (optional)
                           </span>
                       </label>
@@ -374,13 +378,13 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                         value={formData.whatsapp}
                         onChange={(e) => setField('whatsapp', e.target.value)}
                         autoComplete="tel"
-                        className="w-full rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-muted-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                        className={FIELD_CLASS}
                       />
                     </div>
 
                     {(selectedTours?.length ?? 0) > 0 && (
-                      <div className="rounded-lg border border-sand bg-ivory p-3.5 text-xs leading-relaxed text-slate-ink">
-                        <strong className="mb-1 block text-navy tabular-nums">
+                      <div className="rounded-lg border border-gold/25 bg-navy/70 p-3.5 text-xs leading-relaxed text-gold">
+                        <strong className="mb-1 block text-gold tabular-nums">
                           Your selection ({selectedTours.length} packages):
                         </strong>
                         {selectedTours.map((t) => (
@@ -392,7 +396,7 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                     )}
 
                     {errorMsg && (
-                      <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-crimson">
+                      <div className="rounded-lg border border-red-500/40 bg-red-950/50 px-3.5 py-2.5 text-xs font-medium text-gold">
                         {errorMsg}
                       </div>
                     )}
@@ -415,7 +419,7 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                       setCurrentStep((s) => s - 1);
                       setErrorMsg('');
                     }}
-                    className="rounded-lg border border-sand bg-white px-5 py-2.5 text-sm font-semibold text-slate-ink transition-colors duration-150 hover:bg-ivory hover:text-navy cursor-pointer"
+                    className="rounded-lg border border-gold/30 bg-navy px-5 py-2.5 text-sm font-semibold text-gold transition-colors duration-150 hover:border-gold hover:bg-royal cursor-pointer"
                   >
                     ← Back
                   </button>
@@ -427,9 +431,10 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                     id="modal-submit-btn"
                     onClick={handleSubmit}
                     disabled={!canAdvance || isSubmitting}
-                    className="inline-flex items-center gap-2 rounded-lg bg-lapis px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-lapis-hover disabled:cursor-not-allowed disabled:bg-slate-300 cursor-pointer"
+                    className="cta-brand inline-flex items-center gap-2 rounded-md px-6 py-2.5 text-sm font-semibold cursor-pointer"
                   >
-                    {isSubmitting ? 'Sending...' : 'Submit Enquiry →'}
+                    <PaperPlaneIcon className="size-5 shrink-0" />
+                    {isSubmitting ? 'Sending...' : 'Submit Enquiry'}
                   </button>
                 ) : (
                   <button
@@ -439,14 +444,15 @@ function MultiStepLeadModal({ isOpen, onClose, selectedTours, tripName }) {
                       if (canAdvance) setCurrentStep((s) => s + 1);
                     }}
                     disabled={!canAdvance}
-                    className="rounded-lg bg-lapis px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-lapis-hover disabled:cursor-not-allowed disabled:bg-slate-300 cursor-pointer"
+                    className="cta-brand inline-flex items-center gap-2 rounded-md px-6 py-2.5 text-sm font-semibold cursor-pointer"
                   >
-                    Next →
+                    <span>Next</span>
+                    <FoldedMapIcon className="size-5 shrink-0" />
                   </button>
                 )}
               </div>
 
-              <p className="mt-4 text-center text-xs text-muted-ink">
+              <p className="mt-4 text-center text-xs text-gold">
                 Your details are private and will never be shared.
               </p>
             </>

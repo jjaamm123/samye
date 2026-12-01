@@ -1,12 +1,19 @@
 import { useState } from 'react';
 import axios from 'axios';
-import { ArrowRight, Check, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import Navbar from '../components/Navbar';
+import { SendPillButton } from '../components/ui/SendPillButton';
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December', 'Flexible',
 ];
+
+const FIELD_CLASS =
+  'w-full rounded-lg border border-gold/30 bg-navy px-4 py-2.5 text-sm text-gold placeholder:text-gold/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold';
+
+const SELECT_CLASS =
+  'w-full rounded-lg border border-gold/30 bg-navy px-3.5 py-2.5 text-sm text-gold [color-scheme:dark] [&>option]:bg-navy [&>option]:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold';
 
 function Contact() {
   const [submitStatus, setSubmitStatus] = useState(null);
@@ -76,20 +83,20 @@ function Contact() {
           <main className="mx-auto max-w-7xl px-6 py-14 md:px-10">
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
               {/* Headquarters Panel */}
-              <aside className="rounded-xl bg-navy p-8 text-white/80 lg:sticky lg:top-24 lg:col-span-4">
-                  <h2 className="font-serif text-2xl font-normal text-white text-balance">
+              <aside className="card-hover-fx rounded-xl border border-gold/25 bg-onyx p-8 text-gold hover:border-gold lg:sticky lg:top-24 lg:col-span-4">
+                  <h2 className="font-serif text-2xl font-normal text-gold text-balance">
                     Samye Travels
                   </h2>
                     <p className="mt-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                       Headquarters
                     </p>
 
-                    <div className="mt-6 space-y-5 border-t border-white/10 pt-6">
+                    <div className="mt-6 space-y-5 border-t border-gold/20 pt-6">
                       <div>
                           <span className="mb-1 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                             Address
                           </span>
-                          <p className="text-sm leading-relaxed text-white/80">
+                          <p className="text-sm leading-relaxed text-gold">
                             Thamel Marg
                             <br />
                             Kathmandu 44600
@@ -98,25 +105,25 @@ function Contact() {
                           </p>
                       </div>
 
-                      <div className="border-t border-white/10 pt-5">
+                      <div className="border-t border-gold/20 pt-5">
                           <span className="mb-1 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                             Email
                           </span>
-                          <p className="text-sm text-white/80">namaste@samyetravels.com</p>
+                          <p className="text-sm text-gold">namaste@samyetravels.com</p>
                       </div>
 
                       <div>
                           <span className="mb-1 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                             Phone
                           </span>
-                          <p className="text-sm text-white/80 tabular-nums">+977 1-4412345</p>
+                          <p className="text-sm text-gold tabular-nums">+977 1-4412345</p>
                       </div>
 
-                      <div className="border-t border-white/10 pt-5">
+                      <div className="border-t border-gold/20 pt-5">
                           <span className="mb-1 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                             Office Hours
                           </span>
-                          <p className="text-sm leading-relaxed text-white/80 tabular-nums">
+                          <p className="text-sm leading-relaxed text-gold tabular-nums">
                             Sunday – Friday
                             <br />
                             9:00 AM – 6:00 PM NST
@@ -126,15 +133,15 @@ function Contact() {
                   </aside>
 
                   {/* Inquiry Form Card */}
-                  <div className="rounded-xl border border-sand bg-white p-6 shadow-sm sm:p-10 lg:col-span-8">
-                      <h2 className="mb-6 border-b border-sand pb-4 font-serif text-2xl font-normal text-navy text-balance">
+                  <div className="card-hover-fx rounded-xl border border-gold/25 bg-onyx p-6 text-gold hover:border-gold sm:p-10 lg:col-span-8">
+                      <h2 className="mb-6 border-b border-gold/20 pb-4 font-serif text-2xl font-normal text-gold text-balance">
                         Start Planning Your Journey
                       </h2>
 
                       <form className="space-y-5" onSubmit={handleSubmit}>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                           <div>
-                              <label htmlFor="contact-name" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                              <label htmlFor="contact-name" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                                 Your Name
                               </label>
                               <input
@@ -144,11 +151,11 @@ function Contact() {
                                 onChange={handleChange}
                                 placeholder="Your Name"
                                 required
-                                className="w-full rounded-lg border border-sand bg-white px-4 py-2.5 text-sm text-navy placeholder:text-muted-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                                className={FIELD_CLASS}
                               />
                           </div>
                           <div>
-                              <label htmlFor="contact-email" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                              <label htmlFor="contact-email" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                                 Your Email
                               </label>
                               <input
@@ -159,13 +166,13 @@ function Contact() {
                                 onChange={handleChange}
                                 placeholder="Your Email"
                                 required
-                                className="w-full rounded-lg border border-sand bg-white px-4 py-2.5 text-sm text-navy placeholder:text-muted-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                                className={FIELD_CLASS}
                               />
                           </div>
                         </div>
 
                         <div>
-                            <label htmlFor="contact-subject" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                            <label htmlFor="contact-subject" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                               Subject
                             </label>
                             <input
@@ -175,13 +182,13 @@ function Contact() {
                               onChange={handleChange}
                               placeholder="Subject — e.g. Enquiry about Nepal Trek"
                               required
-                              className="w-full rounded-lg border border-sand bg-white px-4 py-2.5 text-sm text-navy placeholder:text-muted-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                              className={FIELD_CLASS}
                             />
                         </div>
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                           <div>
-                              <label htmlFor="contact-month" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                              <label htmlFor="contact-month" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                                 Travel Month
                               </label>
                               <select
@@ -189,7 +196,7 @@ function Contact() {
                                 name="travelMonth"
                                 value={formData.travelMonth}
                                 onChange={handleChange}
-                                className="w-full rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                                className={SELECT_CLASS}
                               >
                                 {MONTHS.map((m) => (
                                   <option key={m} value={m}>
@@ -200,7 +207,7 @@ function Contact() {
                           </div>
 
                           <div>
-                              <label htmlFor="contact-group" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                              <label htmlFor="contact-group" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                                 Group Size
                               </label>
                               <select
@@ -208,7 +215,7 @@ function Contact() {
                                 name="groupSize"
                                 value={formData.groupSize}
                                 onChange={handleChange}
-                                className="w-full rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                                className={SELECT_CLASS}
                               >
                                 <option value="1">Solo (1)</option>
                                 <option value="2">Couple (2)</option>
@@ -218,7 +225,7 @@ function Contact() {
                           </div>
 
                           <div>
-                              <label htmlFor="contact-budget" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                              <label htmlFor="contact-budget" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                                 Budget Range
                               </label>
                               <select
@@ -226,7 +233,7 @@ function Contact() {
                                 name="budgetRange"
                                 value={formData.budgetRange}
                                 onChange={handleChange}
-                                className="w-full rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                                className={SELECT_CLASS}
                               >
                                 <option value="Standard">Standard</option>
                                 <option value="Premium">Premium</option>
@@ -236,7 +243,7 @@ function Contact() {
                         </div>
 
                         <div>
-                            <label htmlFor="contact-message" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                            <label htmlFor="contact-message" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                               Message
                             </label>
                             <textarea
@@ -247,31 +254,28 @@ function Contact() {
                               placeholder="Tell us about your dream journey — destinations, specific treks, anything you have in mind..."
                               rows={5}
                               required
-                              className="w-full resize-y rounded-lg border border-sand bg-white px-4 py-2.5 text-sm leading-relaxed text-navy placeholder:text-muted-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                              className={`${FIELD_CLASS} resize-y leading-relaxed`}
                             />
                         </div>
 
                         {submitStatus === 'success' && (
-                          <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-800">
-                            <Check className="size-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                          <div className="flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-950/50 p-3.5 text-sm font-medium text-gold">
+                            <Check className="size-4 shrink-0 text-emerald-400" aria-hidden="true" />
                             Message sent! We will get back to you within 24 hours.
                           </div>
                         )}
                         {submitStatus === 'error' && (
-                          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-800">
-                            <X className="size-4 shrink-0 text-crimson" aria-hidden="true" />
+                          <div className="flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-950/50 p-3.5 text-sm font-medium text-gold">
+                            <X className="size-4 shrink-0 text-red-400" aria-hidden="true" />
                             Something went wrong. Please try again or email us directly.
                           </div>
                         )}
 
-                        <button
-                          type="submit"
-                          disabled={submitting}
-                          className="inline-flex items-center justify-center gap-2 rounded-lg bg-lapis px-7 py-3 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-lapis-hover disabled:opacity-60 cursor-pointer"
-                        >
-                          {submitting ? 'Sending...' : 'Send Message'}
-                          <ArrowRight className="size-4" aria-hidden="true" />
-                        </button>
+                        <SendPillButton
+                          label="Send Message"
+                          loadingLabel="Sending..."
+                          loading={submitting}
+                        />
                       </form>
                   </div>
                 </div>

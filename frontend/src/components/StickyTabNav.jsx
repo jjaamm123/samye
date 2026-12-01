@@ -40,7 +40,7 @@ function StickyTabNav({ tabs }) {
 
   return (
     <nav
-      className="sticky top-16 z-30 border-b border-sand bg-white"
+      className="sticky top-16 z-30 border-b border-sand bg-ivory"
       aria-label="Page sections"
     >
       <div className="mx-auto flex max-w-7xl overflow-x-auto px-4 md:px-8">
@@ -54,9 +54,9 @@ function StickyTabNav({ tabs }) {
               onClick={() => scrollToSection(tab.id)}
               aria-current={isActive ? 'true' : undefined}
               className={cn(
-                'relative shrink-0 border-b-2 px-5 py-4 font-sans text-xs font-semibold uppercase tracking-[0.15em] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis cursor-pointer',
+                'relative shrink-0 border-b-2 px-5 py-4 font-sans text-xs font-semibold uppercase tracking-[0.15em] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal cursor-pointer',
                 isActive
-                  ? 'border-lapis text-navy'
+                  ? 'border-royal text-navy'
                   : 'border-transparent text-muted-ink hover:text-navy'
               )}
             >

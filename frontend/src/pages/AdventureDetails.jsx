@@ -32,11 +32,11 @@ function AdventureDetails() {
 
         return (
           <>
-              <div className="font-serif text-3xl font-normal text-navy tabular-nums">
+              <div className="font-serif text-3xl font-normal text-gold tabular-nums">
                 {priceDisplay()}
               </div>
               {adventure.localPrice && !isPOR && (
-                <div className="mt-1 text-sm text-muted-ink tabular-nums">
+                <div className="mt-1 text-sm text-gold tabular-nums">
                   NPR {adventure.localPrice}
                 </div>
               )}

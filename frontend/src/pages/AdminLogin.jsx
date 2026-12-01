@@ -35,8 +35,8 @@ function AdminLogin() {
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-navy px-4 py-8">
-      <div className="w-full max-w-md overflow-hidden rounded-xl border border-white/10 bg-white shadow-xl">
-        <div className="bg-lapis px-8 py-7 text-center text-white">
+      <div className="w-full max-w-md overflow-hidden rounded-xl border border-white/10 bg-ivory shadow-xl">
+        <div className="bg-royal px-8 py-7 text-center text-white">
           <div className="mx-auto mb-3.5 flex size-12 items-center justify-center rounded-xl bg-white/15">
             <Shield className="size-6" aria-hidden="true" />
           </div>
@@ -65,7 +65,7 @@ function AdminLogin() {
               autoComplete="email"
               autoFocus
               placeholder="admin@samyetravels.com"
-              className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2.5 text-sm text-navy focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+              className="w-full rounded-lg border border-sand bg-cream/60 px-3.5 py-2.5 text-sm text-navy focus-visible:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
             />
           </div>
 
@@ -84,7 +84,7 @@ function AdminLogin() {
               required
               autoComplete="current-password"
               placeholder="••••••••"
-              className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2.5 text-sm text-navy focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+              className="w-full rounded-lg border border-sand bg-cream/60 px-3.5 py-2.5 text-sm text-navy focus-visible:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
             />
           </div>
 
@@ -98,7 +98,7 @@ function AdminLogin() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-lapis py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-lapis-hover disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-royal py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-royal-hover disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
           >
             <Lock className="size-4" aria-hidden="true" />
             {loading ? 'Authenticating...' : 'Sign In to Admin Panel'}

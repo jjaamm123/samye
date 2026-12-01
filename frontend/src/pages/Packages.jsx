@@ -8,6 +8,7 @@ import AdventureCard from '../components/AdventureCard';
 import { CurrencyContext } from '../context/currency-context';
 import Navbar from '../components/Navbar';
 import { CardGridSkeleton } from '../components/ui/Skeleton';
+import { ResetCycleIcon } from '../components/ui/CtaIcons';
 import { cn } from '../lib/cn';
 
 function Packages() {
@@ -176,12 +177,12 @@ function Packages() {
         {/* Category Tabs + Currency Toggle */}
         <div className="flex flex-col gap-4 border-b border-sand pb-6 md:flex-row md:items-center md:justify-between">
           <Tabs.Root value={activeCategory} onValueChange={handleCategorySwitch}>
-            <Tabs.List className="inline-flex rounded-lg border border-sand bg-white p-1 shadow-xs">
+            <Tabs.List className="inline-flex rounded-lg border border-sand bg-ivory p-1 shadow-xs">
               <Tabs.Tab
                 value="tours"
                 className={cn(
-                  'inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis cursor-pointer',
-                  isTours ? 'bg-lapis text-white' : 'text-slate-ink hover:text-navy'
+                  'inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal cursor-pointer',
+                  isTours ? 'bg-royal text-white' : 'text-slate-ink hover:text-navy'
                 )}
               >
                 <Map className="size-4" aria-hidden="true" />
@@ -190,8 +191,8 @@ function Packages() {
               <Tabs.Tab
                 value="adventures"
                 className={cn(
-                  'inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis cursor-pointer',
-                  !isTours ? 'bg-lapis text-white' : 'text-slate-ink hover:text-navy'
+                  'inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal cursor-pointer',
+                  !isTours ? 'bg-royal text-white' : 'text-slate-ink hover:text-navy'
                 )}
               >
                 <Activity className="size-4" aria-hidden="true" />
@@ -216,7 +217,7 @@ function Packages() {
             )}
 
             <div
-              className="inline-flex rounded-lg border border-sand bg-white p-1 shadow-xs"
+              className="inline-flex rounded-lg border border-sand bg-ivory p-1 shadow-xs"
               role="group"
               aria-label="Select currency"
             >
@@ -228,7 +229,7 @@ function Packages() {
                   className={cn(
                     'rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer tabular-nums',
                     currency === curr
-                      ? 'bg-lapis text-white'
+                      ? 'bg-royal text-white'
                       : 'text-slate-ink hover:text-navy'
                   )}
                 >
@@ -254,7 +255,7 @@ function Packages() {
                     ? 'Search tours by destination or title'
                     : 'Search adventure activities'
                 }
-                className="w-full rounded-lg border border-sand bg-white py-2.5 pr-4 pl-10 text-sm text-navy placeholder:text-muted-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                className="w-full rounded-lg border border-sand bg-ivory py-2.5 pr-4 pl-10 text-sm text-navy placeholder:text-muted-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                 placeholder={
                   isTours ? 'Search destinations or titles...' : 'Search activities...'
                 }
@@ -273,8 +274,8 @@ function Packages() {
                     className={cn(
                       'rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-150 cursor-pointer',
                       adventureFilter === opt
-                        ? 'border-lapis bg-lapis text-white'
-                        : 'border-sand bg-white text-slate-ink hover:border-lapis hover:text-lapis'
+                        ? 'border-royal bg-royal text-white'
+                        : 'border-sand bg-ivory text-slate-ink hover:border-royal hover:text-royal'
                     )}
                   >
                     {opt}
@@ -286,10 +287,10 @@ function Packages() {
 
           {isTours && (
             <div className="space-y-3">
-              <div className="flex flex-col items-stretch gap-3 rounded-xl border border-sand bg-white p-4 shadow-xs md:flex-row md:items-center">
+              <div className="flex flex-col items-stretch gap-3 rounded-xl border border-sand bg-ivory p-4 shadow-xs md:flex-row md:items-center">
                 <div className="flex items-center justify-between gap-2 md:mr-2">
                   <div className="flex items-center gap-2 text-navy">
-                    <Filter className="size-4 text-lapis" aria-hidden="true" />
+                    <Filter className="size-4 text-royal" aria-hidden="true" />
                     <span className="text-sm font-semibold">Filters</span>
                   </div>
                   {tourQueryStr !== '' && (
@@ -308,7 +309,7 @@ function Packages() {
                     aria-label="Filter by destination"
                     value={searchParams.get('destination') || ''}
                     onChange={(e) => updateFilter('destination', e.target.value)}
-                    className="w-full rounded-lg border border-sand bg-white px-3 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                    className="w-full rounded-lg border border-sand bg-ivory px-3 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                   >
                     <option value="">All Destinations</option>
                     <option value="Nepal">Nepal</option>
@@ -320,7 +321,7 @@ function Packages() {
                     aria-label="Filter by experience theme"
                     value={searchParams.get('experienceTheme') || ''}
                     onChange={(e) => updateFilter('experienceTheme', e.target.value)}
-                    className="w-full rounded-lg border border-sand bg-white px-3 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                    className="w-full rounded-lg border border-sand bg-ivory px-3 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                   >
                     <option value="">All Themes</option>
                     <option value="Adventure & Active">Adventure &amp; Active</option>
@@ -333,7 +334,7 @@ function Packages() {
                     aria-label="Filter by travel style"
                     value={searchParams.get('travelStyle') || ''}
                     onChange={(e) => updateFilter('travelStyle', e.target.value)}
-                    className="w-full rounded-lg border border-sand bg-white px-3 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                    className="w-full rounded-lg border border-sand bg-ivory px-3 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                   >
                     <option value="">All Styles</option>
                     <option value="Family">Family</option>
@@ -349,7 +350,7 @@ function Packages() {
                     aria-label="Filter by season"
                     value={searchParams.get('season') || ''}
                     onChange={(e) => updateFilter('season', e.target.value)}
-                    className="w-full rounded-lg border border-sand bg-white px-3 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                    className="w-full rounded-lg border border-sand bg-ivory px-3 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                   >
                     <option value="">All Seasons</option>
                     <option value="Spring">Spring</option>
@@ -363,7 +364,7 @@ function Packages() {
               {(searchParams.get('subTheme') || searchParams.get('location')) && (
                 <div className="flex flex-wrap items-center gap-2">
                   {searchParams.get('subTheme') && (
-                    <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3 py-1 text-xs font-semibold text-navy">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-ivory px-3 py-1 text-xs font-semibold text-navy">
                       Sub-Theme: {searchParams.get('subTheme')}
                       <button
                         type="button"
@@ -376,7 +377,7 @@ function Packages() {
                     </span>
                   )}
                   {searchParams.get('location') && (
-                    <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3 py-1 text-xs font-semibold text-navy">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-ivory px-3 py-1 text-xs font-semibold text-navy">
                       Location: {searchParams.get('location')}
                       <button
                         type="button"
@@ -405,14 +406,14 @@ function Packages() {
           )}
 
           {error && (
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-crimson/30 bg-white p-8 text-crimson">
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-crimson/30 bg-ivory p-8 text-crimson">
               <AlertCircle className="size-5 shrink-0" aria-hidden="true" />
               <span className="text-sm font-semibold">{error}</span>
             </div>
           )}
 
           {!loading && !error && count === 0 && (
-            <div className="rounded-xl border border-dashed border-sand bg-white p-14 text-center">
+            <div className="rounded-xl border border-dashed border-sand bg-ivory p-14 text-center">
               <Search className="mx-auto mb-3 size-10 text-muted-ink/60" aria-hidden="true" />
               <p className="text-base font-medium text-navy text-pretty">
                 No {isTours ? 'tours' : 'adventures'} match your current filters.
@@ -420,8 +421,9 @@ function Packages() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-5 rounded-lg bg-lapis px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-lapis-hover cursor-pointer"
+                className="cta-brand mt-5 inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold cursor-pointer"
               >
+                <ResetCycleIcon className="size-5 shrink-0" />
                 Clear Filters
               </button>
             </div>
@@ -453,7 +455,7 @@ function Packages() {
                 return sortedEntries.map(([country, countryTours]) => (
                   <section key={country} className="mb-14 last:mb-0">
                     <div className="mb-6 flex items-center gap-3.5 border-b border-sand pb-3">
-                      <span className="rounded-md bg-lapis/10 px-2.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                      <span className="rounded-md bg-royal/10 px-2.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-royal">
                         {country.slice(0, 2).toUpperCase()}
                       </span>
                       <div>

@@ -73,7 +73,7 @@ function HeroCarousel({ images = [], heroImage = '' }) {
                 type="button"
                 onClick={goPrev}
                 aria-label="Previous image"
-                className="absolute top-1/2 left-4 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-navy/80 text-white transition-colors duration-150 hover:border-lapis hover:bg-lapis focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                className="absolute top-1/2 left-4 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-navy/80 text-white transition-colors duration-150 hover:border-royal hover:bg-royal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
               >
                 <ChevronLeft className="size-5" aria-hidden="true" />
               </button>
@@ -82,7 +82,7 @@ function HeroCarousel({ images = [], heroImage = '' }) {
                 type="button"
                 onClick={goNext}
                 aria-label="Next image"
-                className="absolute top-1/2 right-4 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-navy/80 text-white transition-colors duration-150 hover:border-lapis hover:bg-lapis focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                className="absolute top-1/2 right-4 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-navy/80 text-white transition-colors duration-150 hover:border-royal hover:bg-royal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
               >
                 <ChevronRight className="size-5" aria-hidden="true" />
               </button>

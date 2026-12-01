@@ -2,7 +2,9 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Popover } from '@base-ui/react/popover';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, Mountain, X } from 'lucide-react';
+import { PillArrowButton } from './ui/SendPillButton';
+import { EnquireEnvelopeIcon } from './ui/CtaIcons';
 import { cn } from '../lib/cn';
 
 const THEMES = [
@@ -55,22 +57,37 @@ export default function Navbar() {
   };
 
   return (
-    <header
-      className={cn(
-        'fixed top-0 left-0 z-40 w-full pt-[env(safe-area-inset-top)] transition-colors duration-200',
-        isScrolled ? 'bg-navy shadow-md border-b border-white/10' : 'bg-navy/75'
-      )}
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-8">
+    <header className="fixed top-0 left-0 z-40 w-full bg-transparent pt-[env(safe-area-inset-top)]">
+      <div
+        aria-hidden="true"
+        className="navbar-top-fade pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(100%+0.25rem)]"
+      />
+      <div
+        aria-hidden="true"
+        className={cn(
+          'navbar-scrolled-fade pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(100%+0.25rem)] transition-opacity duration-200',
+          isScrolled ? 'opacity-100' : 'opacity-0'
+        )}
+      />
+      <div className="flex h-16 w-full items-center justify-between gap-4 px-5 md:px-8 lg:px-10">
+        {/* Standout Brand Logo flush left */}
         <Link
           to="/"
-          className="font-serif text-xl font-normal text-white no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-sm"
+          className="group inline-flex shrink-0 items-center gap-2.5 rounded-sm no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
         >
-          Samye Travels
+          <span className="inline-flex size-9 items-center justify-center rounded-full border border-gold/50 bg-gold/10 text-gold transition-colors duration-150 group-hover:bg-gold group-hover:text-navy">
+            <Mountain className="size-4" aria-hidden="true" />
+          </span>
+          <span className="font-serif text-2xl font-normal tracking-wide text-white whitespace-nowrap md:text-[1.7rem]">
+            Samye <span className="text-gold">Travels</span>
+          </span>
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav aria-label="Main navigation" className="hidden md:flex md:items-center md:gap-7">
+        {/* Desktop Navigation — evenly spaced across the center span */}
+        <nav
+          aria-label="Main navigation"
+          className="hidden flex-1 items-center justify-evenly px-4 md:flex lg:px-12"
+        >
           <Link to="/" className={navLinkClass('/')}>
             Home
           </Link>
@@ -100,7 +117,7 @@ export default function Navbar() {
               </Popover.Trigger>
               <Popover.Portal>
                 <Popover.Positioner sideOffset={14} align="center" className="z-40">
-                  <Popover.Popup className="w-[min(92vw,52rem)] rounded-xl border border-sand bg-white p-6 text-ink shadow-xl outline-none animate-in fade-in-0 zoom-in-95 duration-150 ease-out">
+                  <Popover.Popup className="w-[min(92vw,52rem)] rounded-xl border border-sand bg-ivory p-6 text-ink shadow-xl outline-none animate-in fade-in-0 zoom-in-95 duration-150 ease-out">
                     <div className="grid grid-cols-4 gap-6">
                       <div>
                         <p className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">Theme</p>
@@ -110,7 +127,7 @@ export default function Navbar() {
                               key={t}
                               to={`/packages?experienceTheme=${encodeURIComponent(t)}`}
                               onClick={() => setMegaOpen(false)}
-                              className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-lapis"
+                              className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-royal"
                             >
                               {t}
                             </Link>
@@ -126,7 +143,7 @@ export default function Navbar() {
                               key={t}
                               to={`/packages?subTheme=${encodeURIComponent(t)}`}
                               onClick={() => setMegaOpen(false)}
-                              className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-lapis"
+                              className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-royal"
                             >
                               {t}
                             </Link>
@@ -144,7 +161,7 @@ export default function Navbar() {
                                 key={t}
                                 to={`/packages?travelStyle=${encodeURIComponent(t)}`}
                                 onClick={() => setMegaOpen(false)}
-                                className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-lapis"
+                                className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-royal"
                               >
                                 {t}
                               </Link>
@@ -155,7 +172,7 @@ export default function Navbar() {
                                 key={s}
                                 to={`/packages?season=${encodeURIComponent(s)}`}
                                 onClick={() => setMegaOpen(false)}
-                                className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-lapis"
+                                className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-royal"
                               >
                                 {s}
                               </Link>
@@ -173,7 +190,7 @@ export default function Navbar() {
                                 key={t}
                                 to={`/packages?destination=${encodeURIComponent(t)}`}
                                 onClick={() => setMegaOpen(false)}
-                                className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-lapis"
+                                className="text-sm text-slate-ink no-underline transition-colors duration-150 hover:text-royal"
                               >
                                 {t}
                               </Link>
@@ -182,7 +199,7 @@ export default function Navbar() {
                             <Link
                               to="/packages?category=adventures"
                               onClick={() => setMegaOpen(false)}
-                              className="text-sm font-semibold text-lapis no-underline hover:underline"
+                              className="text-sm font-semibold text-royal no-underline hover:underline"
                             >
                               Adventure Sports →
                             </Link>
@@ -206,12 +223,14 @@ export default function Navbar() {
           </Link>
         </nav>
 
-        <Link
-          to="/contact"
-          className="hidden md:inline-flex items-center rounded-md bg-lapis px-5 py-2 text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-lapis-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-        >
-          Enquire Now
-        </Link>
+        <div className="hidden shrink-0 md:block">
+          <PillArrowButton
+            to="/contact"
+            label="Enquire Now"
+            icon={EnquireEnvelopeIcon}
+            size="sm"
+          />
+        </div>
 
         {/* Mobile Menu Dialog */}
         <BaseDialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -265,13 +284,14 @@ export default function Navbar() {
                 </nav>
 
                 <div className="mt-auto pt-6">
-                  <Link
+                  <PillArrowButton
                     to="/contact"
+                    label="Enquire Now"
+                    icon={EnquireEnvelopeIcon}
+                    size="md"
+                    fullWidth
                     onClick={() => setMobileOpen(false)}
-                    className="block w-full rounded-md bg-lapis px-5 py-3 text-center text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-lapis-hover"
-                  >
-                    Enquire Now
-                  </Link>
+                  />
                 </div>
               </BaseDialog.Popup>
             </BaseDialog.Viewport>

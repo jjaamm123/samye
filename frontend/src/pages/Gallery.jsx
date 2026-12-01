@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Tabs } from '@base-ui/react/tabs';
 import { MapPin, ArrowLeft, ArrowRight, Image as ImageIcon } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import { CardGridSkeleton } from '../components/ui/Skeleton';
 import { LightboxDialog } from '../components/ui/LightboxDialog';
+import { PillArrowButton } from '../components/ui/SendPillButton';
+import { CompassIcon, ViewEyeIcon } from '../components/ui/CtaIcons';
 import { cn } from '../lib/cn';
 
 function Gallery() {
@@ -112,23 +113,24 @@ function Gallery() {
             {loading && <CardGridSkeleton count={8} />}
 
             {error && (
-              <div className="rounded-xl border border-crimson/30 bg-white p-10 text-center text-sm font-semibold text-crimson">
+              <div className="rounded-xl border border-crimson/30 bg-ivory p-10 text-center text-sm font-semibold text-crimson">
                 {error}
               </div>
             )}
 
             {!loading && !error && safeItems.length === 0 && (
-              <div className="rounded-xl border border-dashed border-sand bg-white p-14 text-center">
+              <div className="rounded-xl border border-dashed border-sand bg-ivory p-14 text-center">
                 <ImageIcon className="mx-auto mb-3 size-10 text-muted-ink/60" aria-hidden="true" />
                 <p className="text-base font-medium text-navy text-pretty">
                   No gallery items yet. Explore our packages while new photos are curated.
                 </p>
-                <Link
+                <PillArrowButton
                   to="/packages"
-                  className="mt-5 inline-flex items-center rounded-lg bg-lapis px-5 py-2.5 text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-lapis-hover"
-                >
-                  Explore Packages
-                </Link>
+                  label="Explore Packages"
+                  icon={CompassIcon}
+                  size="sm"
+                  className="mt-5"
+                />
               </div>
             )}
 
@@ -146,7 +148,7 @@ function Gallery() {
                   return (
                     <section key={country}>
                       <div className="mb-6 flex items-center gap-3.5 border-b border-sand pb-3">
-                          <span className="rounded-md bg-lapis/10 px-2.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                          <span className="rounded-md bg-royal/10 px-2.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-royal">
                             {country.slice(0, 2).toUpperCase()}
                           </span>
                           <div>
@@ -173,38 +175,46 @@ function Gallery() {
                                   key={locationName}
                                   type="button"
                                   onClick={() => handleSelectLocation(locationName)}
-                                  className="group flex flex-col overflow-hidden rounded-xl border border-sand bg-white text-left shadow-sm transition-shadow duration-150 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis cursor-pointer"
+                                  className="group card-hover-fx relative flex aspect-[4/5] w-full flex-col justify-end overflow-hidden rounded-xl border border-gold/25 bg-onyx text-left text-gold hover:border-gold hover:bg-gold hover:text-onyx focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
                                 >
-                                  <div className="aspect-[4/3] w-full overflow-hidden bg-sand/40">
+                                  <div className="absolute inset-0 size-full overflow-hidden bg-onyx">
                                     {coverUrl ? (
                                       <img
                                         src={coverUrl}
                                         alt={locationName}
                                         loading="lazy"
-                                        className="size-full object-cover"
+                                        className="size-full object-cover transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                                       />
                                     ) : (
-                                      <div className="flex size-full items-center justify-center bg-ivory text-xs text-muted-ink">
+                                      <div className="flex size-full items-center justify-center bg-onyx text-xs text-gold/70">
                                         No preview
                                       </div>
                                     )}
+                                    <div
+                                      aria-hidden="true"
+                                      className="gallery-card-scrim pointer-events-none absolute inset-0 opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-0 group-focus-visible:opacity-0"
+                                    />
+                                    <div
+                                      aria-hidden="true"
+                                      className="gallery-card-scrim-hover pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-focus-visible:opacity-100"
+                                    />
                                   </div>
 
-                                  <div className="flex w-full items-center justify-between gap-3 p-4">
+                                  <div className="relative z-10 flex w-full items-end justify-between gap-3 p-5 text-gold transition-colors duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-onyx group-focus-visible:text-onyx">
                                     <div className="min-w-0">
-                                        <div className="flex items-center gap-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                                        <div className="flex items-center gap-1 font-sans text-xs font-semibold uppercase tracking-[0.15em]">
                                           <MapPin className="size-3 shrink-0" aria-hidden="true" />
                                           <span className="truncate">{country}</span>
                                         </div>
-                                          <h3 className="mt-0.5 truncate font-serif text-lg font-normal text-navy">
+                                          <h3 className="mt-1 truncate font-serif text-xl font-normal">
                                             {locationName}
                                           </h3>
-                                            <p className="mt-0.5 font-sans text-xs uppercase tracking-[0.15em] text-muted-ink tabular-nums">
+                                            <p className="mt-0.5 font-sans text-xs uppercase tracking-[0.15em] tabular-nums">
                                               {items.length} {items.length === 1 ? 'Item' : 'Items'}
                                             </p>
                                           </div>
                                           <ArrowRight
-                                            className="size-4 shrink-0 text-muted-ink transition-colors duration-150 group-hover:text-lapis"
+                                            className="mb-1 size-4 shrink-0 transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
                                             aria-hidden="true"
                                           />
                                       </div>
@@ -224,14 +234,14 @@ function Gallery() {
                               <button
                                 type="button"
                                 onClick={handleBack}
-                                className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-lapis transition-colors duration-150 hover:text-navy cursor-pointer"
+                                className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-royal transition-colors duration-150 hover:text-navy cursor-pointer"
                               >
                                 <ArrowLeft className="size-4" aria-hidden="true" />
                                 Back to All Destinations
                               </button>
 
                               <div className="mb-8 text-center">
-                                  <span className="font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                                  <span className="font-sans text-xs font-semibold uppercase tracking-[0.15em] text-royal">
                                     Gallery
                                   </span>
                                     <h2 className="mt-1.5 font-serif text-3xl font-normal text-navy md:text-4xl text-balance">
@@ -255,7 +265,7 @@ function Gallery() {
                                           setLightboxIndex(null);
                                         }}
                                       >
-                                        <Tabs.List className="inline-flex flex-wrap justify-center gap-2 rounded-xl border border-sand bg-white p-1.5 shadow-xs">
+                                        <Tabs.List className="inline-flex flex-wrap justify-center gap-2 rounded-xl border border-sand bg-ivory p-1.5 shadow-xs">
                                           {['Scenic Views', 'Customer Moments'].map((cat) => {
                                             const count = safeItems.filter(
                                               (i) => i.location === selectedLocation && i.category === cat
@@ -266,9 +276,9 @@ function Gallery() {
                                                 key={cat}
                                                 value={cat}
                                                 className={cn(
-                                                  'rounded-lg px-5 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis cursor-pointer',
+                                                  'rounded-lg px-5 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal cursor-pointer',
                                                   active
-                                                    ? 'bg-lapis text-white'
+                                                    ? 'bg-royal text-white'
                                                     : 'text-slate-ink hover:text-navy'
                                                 )}
                                               >
@@ -284,15 +294,16 @@ function Gallery() {
                                     </div>
 
                                     {subpageItems.length === 0 && (
-                                      <div className="rounded-xl border border-dashed border-sand bg-white p-12 text-center">
+                                      <div className="rounded-xl border border-dashed border-sand bg-ivory p-12 text-center">
                                         <p className="text-base font-medium text-navy text-pretty">
                                           No media in {activeCategory} yet.
                                         </p>
                                         <button
                                           type="button"
                                           onClick={() => setActiveCategory(alternateCategory)}
-                                          className="mt-4 rounded-lg bg-lapis px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-lapis-hover cursor-pointer"
+                                          className="cta-brand mt-4 inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold cursor-pointer"
                                         >
+                                          <ViewEyeIcon className="size-5 shrink-0" />
                                           View {alternateCategory}
                                         </button>
                                       </div>
@@ -307,22 +318,30 @@ function Gallery() {
                                               type="button"
                                               onClick={() => openLightbox(item)}
                                               aria-label={`View ${item.title}`}
-                                              className="group flex flex-col overflow-hidden rounded-xl border border-sand bg-white text-left shadow-sm transition-shadow duration-150 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis cursor-pointer"
+                                              className="group card-hover-fx relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-xl border border-gold/25 bg-onyx text-left text-gold hover:border-gold hover:bg-gold hover:text-onyx focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
                                             >
-                                              <div className="aspect-square w-full overflow-hidden bg-sand/40">
+                                              <div className="absolute inset-0 size-full overflow-hidden bg-onyx">
                                                 <img
                                                   src={item.mediaUrl}
                                                   alt={item.title}
                                                   loading="lazy"
-                                                  className="size-full object-cover"
+                                                  className="size-full object-cover transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                                                />
+                                                <div
+                                                  aria-hidden="true"
+                                                  className="gallery-card-scrim pointer-events-none absolute inset-0 opacity-100 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-0 group-focus-visible:opacity-0"
+                                                />
+                                                <div
+                                                  aria-hidden="true"
+                                                  className="gallery-card-scrim-hover pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-focus-visible:opacity-100"
                                                 />
                                               </div>
-                                              <div className="w-full p-4">
-                                                  <p className="truncate font-serif text-base font-normal text-navy">
+                                              <div className="relative z-10 w-full p-5 text-gold transition-colors duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-onyx group-focus-visible:text-onyx">
+                                                  <p className="truncate font-serif text-lg font-normal">
                                                     {item.title}
                                                   </p>
-                                                  <p className="mt-1 flex items-center gap-1 truncate text-xs text-muted-ink">
-                                                    <MapPin className="size-3 shrink-0 text-lapis" aria-hidden="true" />
+                                                  <p className="mt-1 flex items-center gap-1 truncate text-xs uppercase tracking-[0.12em]">
+                                                    <MapPin className="size-3 shrink-0" aria-hidden="true" />
                                                     <span className="truncate">{item.location}</span>
                                                   </p>
                                               </div>
@@ -330,19 +349,19 @@ function Gallery() {
                                           ) : (
                                             <div
                                               key={item._id}
-                                              className="flex flex-col overflow-hidden rounded-xl border border-sand bg-white shadow-sm"
+                                              className="group card-hover-fx flex flex-col overflow-hidden rounded-xl border border-gold/25 bg-onyx text-gold hover:border-gold hover:bg-gold hover:text-onyx"
                                             >
                                               <video
                                                 src={item.mediaUrl}
                                                 controls
                                                 className="aspect-square w-full bg-navy object-cover"
                                               />
-                                              <div className="p-4">
-                                                  <p className="truncate font-serif text-base font-normal text-navy">
+                                              <div className="p-4 text-gold transition-colors duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-onyx">
+                                                  <p className="truncate font-serif text-base font-normal">
                                                     {item.title}
                                                   </p>
-                                                  <p className="mt-1 flex items-center gap-1 truncate text-xs text-muted-ink">
-                                                    <MapPin className="size-3 shrink-0 text-lapis" aria-hidden="true" />
+                                                  <p className="mt-1 flex items-center gap-1 truncate text-xs">
+                                                    <MapPin className="size-3 shrink-0" aria-hidden="true" />
                                                     <span className="truncate">{item.location}</span>
                                                   </p>
                                               </div>

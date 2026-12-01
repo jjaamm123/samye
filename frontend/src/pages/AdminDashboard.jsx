@@ -65,14 +65,14 @@ const EMPTY_GALLERY = {
 };
 
 const INQUIRY_STATUS_STYLE = {
-  new: 'border-l-lapis',
+  new: 'border-l-royal',
   contacted: 'border-l-amber-500',
   converted: 'border-l-emerald-500',
   closed: 'border-l-slate-400',
 };
 
 const INQUIRY_DOT_STYLE = {
-  new: 'bg-lapis',
+  new: 'bg-royal',
   contacted: 'bg-amber-500',
   converted: 'bg-emerald-500',
   closed: 'bg-slate-400',
@@ -440,7 +440,7 @@ function AdminDashboard() {
               className={cn(
                 'flex items-center justify-between rounded-lg px-4 py-2.5 text-left text-sm font-medium transition-colors duration-150 cursor-pointer',
                 tab === item.id
-                  ? 'bg-lapis text-white'
+                  ? 'bg-royal text-white'
                   : 'text-white/70 hover:bg-white/10 hover:text-white'
               )}
             >
@@ -491,7 +491,7 @@ function AdminDashboard() {
                 </p>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-sand bg-white shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-sand bg-ivory shadow-sm">
               <div className="flex items-center justify-between border-b border-sand px-6 py-4">
                   <h2 className="font-serif text-lg font-normal text-navy">
                     {editingId ? 'Edit' : 'Add New'} {isTour ? 'Package' : 'Adventure'}
@@ -500,7 +500,7 @@ function AdminDashboard() {
                     <button
                       type="button"
                       onClick={cancelEdit}
-                      className="rounded-md border border-sand px-3 py-1.5 text-xs font-semibold text-slate-ink hover:border-lapis hover:text-lapis cursor-pointer"
+                      className="rounded-md border border-sand px-3 py-1.5 text-xs font-semibold text-slate-ink hover:border-royal hover:text-royal cursor-pointer"
                     >
                       Cancel Edit
                     </button>
@@ -518,7 +518,7 @@ function AdminDashboard() {
                       value={formData.title}
                       onChange={handleChange}
                       required
-                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                      className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                     />
                 </div>
 
@@ -533,7 +533,7 @@ function AdminDashboard() {
                           name="destination"
                           value={formData.destination || ''}
                           onChange={handleChange}
-                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                          className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                         >
                           <option>Nepal</option>
                           <option>Tibet</option>
@@ -551,7 +551,7 @@ function AdminDashboard() {
                           value={formData.location || ''}
                           onChange={handleChange}
                           placeholder="e.g. Annapurna Region"
-                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                          className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                         />
                     </div>
 
@@ -564,7 +564,7 @@ function AdminDashboard() {
                           name="difficulty"
                           value={formData.difficulty || ''}
                           onChange={handleChange}
-                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                          className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                         >
                           <option>Easy</option>
                           <option>Moderate</option>
@@ -682,7 +682,7 @@ function AdminDashboard() {
                           value={formData.location || ''}
                           onChange={handleChange}
                           required
-                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                          className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                         />
                     </div>
                     <div className="space-y-1.5">
@@ -696,7 +696,7 @@ function AdminDashboard() {
                           onChange={handleChange}
                           required
                           placeholder="e.g. Rafting"
-                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                          className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                         />
                     </div>
                     <div className="space-y-1.5">
@@ -708,7 +708,7 @@ function AdminDashboard() {
                           name="intensity"
                           value={formData.intensity || ''}
                           onChange={handleChange}
-                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                          className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                         >
                           <option>Easy</option>
                           <option>Moderate</option>
@@ -726,7 +726,7 @@ function AdminDashboard() {
                           value={formData.minAge || ''}
                           onChange={handleChange}
                           placeholder="e.g. 16+"
-                          className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                          className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                         />
                     </div>
                   </>
@@ -743,7 +743,7 @@ function AdminDashboard() {
                       onChange={handleChange}
                       required
                       placeholder="e.g. 14 Days"
-                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                      className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                     />
                 </div>
 
@@ -764,7 +764,7 @@ function AdminDashboard() {
                       }
                       required
                       placeholder="e.g. 1200"
-                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                      className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                     />
                 </div>
 
@@ -782,7 +782,7 @@ function AdminDashboard() {
                           price: { ...f.price, displayType: e.target.value },
                         }))
                       }
-                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                      className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                     >
                       <option value="starting_from">Starting From (shows &quot;Starting from $X&quot;)</option>
                       <option value="exact">Exact Price (shows &quot;$X&quot;)</option>
@@ -801,7 +801,7 @@ function AdminDashboard() {
                       value={formData.localPrice}
                       onChange={handleChange}
                       required
-                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                      className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                     />
                 </div>
 
@@ -814,7 +814,7 @@ function AdminDashboard() {
                       type="file"
                       accept="image/*"
                       onChange={(e) => handleSingleFileUpload(e, 'cardImage')}
-                      className="w-full rounded-lg border border-sand bg-white p-2 text-sm text-navy"
+                      className="w-full rounded-lg border border-sand bg-ivory p-2 text-sm text-navy"
                     />
                     {formData.cardImage && (
                       <img
@@ -834,7 +834,7 @@ function AdminDashboard() {
                       type="file"
                       accept="image/*"
                       onChange={(e) => handleSingleFileUpload(e, 'heroImage')}
-                      className="w-full rounded-lg border border-sand bg-white p-2 text-sm text-navy"
+                      className="w-full rounded-lg border border-sand bg-ivory p-2 text-sm text-navy"
                     />
                     {formData.heroImage && (
                       <img
@@ -855,7 +855,7 @@ function AdminDashboard() {
                       accept="image/*"
                       multiple
                       onChange={handleGalleryUpload}
-                      className="w-full rounded-lg border border-sand bg-white p-2 text-sm text-navy"
+                      className="w-full rounded-lg border border-sand bg-ivory p-2 text-sm text-navy"
                     />
                     {uploadingImage && (
                       <p className="text-xs text-muted-ink">Uploading images to Cloudinary...</p>
@@ -898,7 +898,7 @@ function AdminDashboard() {
                       onChange={handleChange}
                       required
                       rows={3}
-                      className="w-full resize-y rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                      className="w-full resize-y rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                     />
                 </div>
 
@@ -911,7 +911,7 @@ function AdminDashboard() {
                       name="includedRaw"
                       value={formData.includedRaw}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                      className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                     />
                 </div>
 
@@ -924,7 +924,7 @@ function AdminDashboard() {
                       name="excludedRaw"
                       value={formData.excludedRaw}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                      className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
                     />
                 </div>
 
@@ -935,9 +935,9 @@ function AdminDashboard() {
                     {formData.itinerary.map((day, index) => (
                       <div
                         key={index}
-                        className="grid grid-cols-1 items-start gap-3 rounded-lg border border-sand bg-ivory p-3 sm:grid-cols-[auto_1fr_1.4fr_auto]"
+                        className="grid grid-cols-1 items-start gap-3 rounded-lg border border-sand bg-cream p-3 sm:grid-cols-[auto_1fr_1.4fr_auto]"
                       >
-                        <span className="inline-flex items-center justify-center rounded-full bg-lapis px-3 py-1.5 text-xs font-bold text-white tabular-nums">
+                        <span className="inline-flex items-center justify-center rounded-full bg-royal px-3 py-1.5 text-xs font-bold text-white tabular-nums">
                           {isTour ? 'Day' : 'Phase'} {day.day}
                         </span>
                         <input
@@ -945,14 +945,14 @@ function AdminDashboard() {
                           value={day.title}
                           onChange={(e) => updateDay(index, 'title', e.target.value)}
                           required
-                          className="w-full rounded-lg border border-sand bg-white px-3 py-2 text-sm text-navy"
+                          className="w-full rounded-lg border border-sand bg-ivory px-3 py-2 text-sm text-navy"
                         />
                         <textarea
                           placeholder="Details..."
                           value={day.description}
                           onChange={(e) => updateDay(index, 'description', e.target.value)}
                           rows={2}
-                          className="w-full rounded-lg border border-sand bg-white px-3 py-2 text-sm text-navy"
+                          className="w-full rounded-lg border border-sand bg-ivory px-3 py-2 text-sm text-navy"
                         />
                         <button
                           type="button"
@@ -967,7 +967,7 @@ function AdminDashboard() {
                     <button
                       type="button"
                       onClick={addDay}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-lapis bg-lapis/5 px-4 py-2 text-xs font-bold text-lapis hover:bg-lapis/10 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-royal bg-royal/5 px-4 py-2 text-xs font-bold text-royal hover:bg-royal/10 cursor-pointer"
                     >
                       <Plus className="size-3.5" aria-hidden="true" />
                       Add {isTour ? 'Day' : 'Phase'}
@@ -991,7 +991,7 @@ function AdminDashboard() {
                   <button
                     type="submit"
                     disabled={uploadingImage}
-                    className="w-full rounded-lg bg-lapis py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-lapis-hover disabled:opacity-60 cursor-pointer"
+                    className="w-full rounded-lg bg-royal py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-royal-hover disabled:opacity-60 cursor-pointer"
                   >
                     {editingId ? 'Update' : 'Publish'} {isTour ? 'Tour' : 'Adventure'}
                   </button>
@@ -1000,12 +1000,12 @@ function AdminDashboard() {
             </div>
 
             {/* Active Items Table */}
-            <div className="overflow-hidden rounded-xl border border-sand bg-white shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-sand bg-ivory shadow-sm">
               <div className="flex items-center justify-between border-b border-sand px-6 py-4">
                   <h2 className="font-serif text-lg font-normal text-navy">
                     Active {isTour ? 'Tours' : 'Adventures'}
                   </h2>
-                  <span className="rounded-full bg-ivory px-3 py-1 text-xs font-semibold text-muted-ink tabular-nums">
+                  <span className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-muted-ink tabular-nums">
                     {activeData.length} total
                   </span>
               </div>
@@ -1016,7 +1016,7 @@ function AdminDashboard() {
                   <button
                     type="button"
                     onClick={() => (isTour ? fetchTours() : fetchAdventures())}
-                    className="mt-3 rounded-lg border border-sand px-4 py-2 text-xs font-semibold text-lapis hover:border-lapis cursor-pointer"
+                    className="mt-3 rounded-lg border border-sand px-4 py-2 text-xs font-semibold text-royal hover:border-royal cursor-pointer"
                   >
                     Refresh List
                   </button>
@@ -1025,7 +1025,7 @@ function AdminDashboard() {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left">
                     <thead>
-                        <tr className="border-b border-sand bg-ivory font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                        <tr className="border-b border-sand bg-cream font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
                           <th className="px-5 py-3.5">Title</th>
                           <th className="px-5 py-3.5">{isTour ? 'Destination' : 'Location'}</th>
                           <th className="px-5 py-3.5">Price</th>
@@ -1034,14 +1034,14 @@ function AdminDashboard() {
                     </thead>
                     <tbody>
                       {activeData.map((item) => (
-                        <tr key={item._id} className="border-b border-sand/70 last:border-b-0 hover:bg-ivory/60">
+                        <tr key={item._id} className="border-b border-sand/70 last:border-b-0 hover:bg-cream/60">
                           <td className="px-5 py-3.5 text-sm font-semibold text-navy">{item.title}</td>
                           <td className="px-5 py-3.5">
-                              <span className="inline-block rounded bg-lapis/10 px-2.5 py-0.5 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                              <span className="inline-block rounded bg-royal/10 px-2.5 py-0.5 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-royal">
                                 {isTour ? item.destination : item.location}
                               </span>
                           </td>
-                            <td className="px-5 py-3.5 font-serif text-sm font-normal text-lapis tabular-nums">
+                            <td className="px-5 py-3.5 font-serif text-sm font-normal text-royal tabular-nums">
                               {isTour
                                 ? typeof item.price === 'object'
                                   ? `$${item.price?.amount ?? '—'} (${item.price?.displayType ?? ''})`
@@ -1052,7 +1052,7 @@ function AdminDashboard() {
                               <button
                                 type="button"
                                 onClick={() => handleEdit(item)}
-                                className="mr-3 text-sm font-semibold text-lapis hover:underline cursor-pointer"
+                                className="mr-3 text-sm font-semibold text-royal hover:underline cursor-pointer"
                               >
                                 Edit
                               </button>
@@ -1086,7 +1086,7 @@ function AdminDashboard() {
                 </p>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-sand bg-white shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-sand bg-ivory shadow-sm">
               <div className="border-b border-sand px-6 py-4">
                 <h2 className="font-serif text-lg font-normal text-navy">Upload New Media</h2>
               </div>
@@ -1102,7 +1102,7 @@ function AdminDashboard() {
                       value={formData.title}
                       onChange={handleChange}
                       required
-                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy"
+                      className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy"
                     />
                 </div>
 
@@ -1115,7 +1115,7 @@ function AdminDashboard() {
                       name="country"
                       value={formData.country || 'Nepal'}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy"
+                      className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy"
                     >
                       <option value="Nepal">Nepal</option>
                       <option value="Tibet">Tibet</option>
@@ -1134,7 +1134,7 @@ function AdminDashboard() {
                       onChange={handleChange}
                       required
                       placeholder="e.g. Pokhara, Everest Base Camp"
-                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy"
+                      className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy"
                     />
                 </div>
 
@@ -1147,7 +1147,7 @@ function AdminDashboard() {
                       name="category"
                       value={formData.category}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy"
+                      className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy"
                     >
                       <option value="Scenic Views">Scenic Views</option>
                       <option value="Customer Moments">Customer Moments</option>
@@ -1163,7 +1163,7 @@ function AdminDashboard() {
                       name="mediaType"
                       value={formData.mediaType}
                       onChange={handleChange}
-                      className="w-full rounded-lg border border-sand bg-white px-3.5 py-2 text-sm text-navy"
+                      className="w-full rounded-lg border border-sand bg-ivory px-3.5 py-2 text-sm text-navy"
                     >
                       <option value="image">Image</option>
                       <option value="video">Video</option>
@@ -1179,7 +1179,7 @@ function AdminDashboard() {
                       type="file"
                       accept={formData.mediaType === 'video' ? 'video/*' : 'image/*'}
                       onChange={(e) => handleSingleFileUpload(e, 'mediaUrl')}
-                      className="w-full rounded-lg border border-sand bg-white p-2 text-sm text-navy"
+                      className="w-full rounded-lg border border-sand bg-ivory p-2 text-sm text-navy"
                     />
                     {uploadingImage && (
                       <p className="text-xs text-muted-ink">
@@ -1223,7 +1223,7 @@ function AdminDashboard() {
                   <button
                     type="submit"
                     disabled={uploadingImage}
-                    className="w-full rounded-lg bg-lapis py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-lapis-hover disabled:opacity-60 cursor-pointer"
+                    className="w-full rounded-lg bg-royal py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-royal-hover disabled:opacity-60 cursor-pointer"
                   >
                     Publish to Gallery
                   </button>
@@ -1231,12 +1231,12 @@ function AdminDashboard() {
               </form>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-sand bg-white p-6 shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-sand bg-ivory p-6 shadow-sm">
               <div className="mb-5 flex items-center justify-between border-b border-sand pb-4">
                   <h2 className="font-serif text-lg font-normal text-navy">
                     Live Gallery Assets
                   </h2>
-                  <span className="rounded-full bg-ivory px-3 py-1 text-xs font-semibold text-muted-ink tabular-nums">
+                  <span className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-muted-ink tabular-nums">
                     {galleries.length} total
                   </span>
               </div>
@@ -1247,7 +1247,7 @@ function AdminDashboard() {
                   <button
                     type="button"
                     onClick={fetchGalleries}
-                    className="mt-3 rounded-lg border border-sand px-4 py-2 text-xs font-semibold text-lapis hover:border-lapis cursor-pointer"
+                    className="mt-3 rounded-lg border border-sand px-4 py-2 text-xs font-semibold text-royal hover:border-royal cursor-pointer"
                   >
                     Refresh Gallery
                   </button>
@@ -1257,7 +1257,7 @@ function AdminDashboard() {
                   {galleries.map((item) => (
                     <div
                       key={item._id}
-                      className="relative overflow-hidden rounded-lg border border-sand bg-white"
+                      className="relative overflow-hidden rounded-lg border border-sand bg-ivory"
                     >
                       {item.mediaType === 'video' ? (
                         <video
@@ -1304,7 +1304,7 @@ function AdminDashboard() {
                 <button
                   type="button"
                   onClick={fetchInquiries}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-sand bg-white px-4 py-2 text-xs font-semibold text-navy hover:border-lapis hover:text-lapis cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-sand bg-ivory px-4 py-2 text-xs font-semibold text-navy hover:border-royal hover:text-royal cursor-pointer"
                 >
                   <RefreshCw className="size-3.5" aria-hidden="true" />
                   Refresh
@@ -1318,12 +1318,12 @@ function AdminDashboard() {
                 ))}
               </div>
             ) : inquiries.length === 0 ? (
-              <div className="rounded-xl border border-sand bg-white p-12 text-center">
+              <div className="rounded-xl border border-sand bg-ivory p-12 text-center">
                 <p className="text-sm text-muted-ink">No customer inquiries yet.</p>
                 <button
                   type="button"
                   onClick={fetchInquiries}
-                  className="mt-4 rounded-lg bg-lapis px-5 py-2 text-sm font-semibold text-white hover:bg-lapis-hover cursor-pointer"
+                  className="mt-4 rounded-lg bg-royal px-5 py-2 text-sm font-semibold text-white hover:bg-royal-hover cursor-pointer"
                 >
                   Refresh Inquiries
                 </button>
@@ -1335,12 +1335,12 @@ function AdminDashboard() {
                     key={inq._id}
                     value={inq._id}
                     className={cn(
-                      'overflow-hidden rounded-xl border border-sand border-l-4 bg-white shadow-xs',
+                      'overflow-hidden rounded-xl border border-sand border-l-4 bg-ivory shadow-xs',
                       INQUIRY_STATUS_STYLE[inq.status] || 'border-l-slate-300'
                     )}
                   >
                     <Accordion.Header className="m-0">
-                      <Accordion.Trigger className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-ivory/70 cursor-pointer">
+                      <Accordion.Trigger className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-cream/70 cursor-pointer">
                         <div className="flex items-center gap-3 min-w-0">
                           <span
                             className={cn(
@@ -1386,8 +1386,8 @@ function AdminDashboard() {
                             className={cn(
                               'rounded-md border px-3 py-1.5 text-xs font-bold capitalize transition-colors duration-150 cursor-pointer',
                               inq.status === s
-                                ? 'border-lapis bg-lapis text-white'
-                                : 'border-sand bg-white text-slate-ink hover:border-lapis hover:text-lapis'
+                                ? 'border-royal bg-royal text-white'
+                                : 'border-sand bg-ivory text-slate-ink hover:border-royal hover:text-royal'
                             )}
                           >
                             {s}
@@ -1417,17 +1417,17 @@ function AdminDashboard() {
               <button
                 type="button"
                 onClick={fetchLeads}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-sand bg-white px-4 py-2 text-xs font-semibold text-navy hover:border-lapis hover:text-lapis cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sand bg-ivory px-4 py-2 text-xs font-semibold text-navy hover:border-royal hover:text-royal cursor-pointer"
               >
                 <RefreshCw className="size-3.5" aria-hidden="true" />
                 Refresh
               </button>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-sand bg-white shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-sand bg-ivory shadow-sm">
               <div className="flex items-center justify-between border-b border-sand px-6 py-4">
                 <h2 className="font-serif text-lg font-normal text-navy">Lead List</h2>
-                <span className="rounded-full bg-ivory px-3 py-1 text-xs font-semibold text-muted-ink tabular-nums">
+                <span className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-muted-ink tabular-nums">
                   {leads.length} total
                 </span>
               </div>
@@ -1446,7 +1446,7 @@ function AdminDashboard() {
                   <button
                     type="button"
                     onClick={fetchLeads}
-                    className="mt-4 rounded-lg bg-lapis px-5 py-2 text-sm font-semibold text-white hover:bg-lapis-hover cursor-pointer"
+                    className="mt-4 rounded-lg bg-royal px-5 py-2 text-sm font-semibold text-white hover:bg-royal-hover cursor-pointer"
                   >
                     Refresh Leads
                   </button>
@@ -1455,7 +1455,7 @@ function AdminDashboard() {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left">
                     <thead>
-                        <tr className="border-b border-sand bg-ivory font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
+                        <tr className="border-b border-sand bg-cream font-sans text-xs font-semibold uppercase tracking-[0.15em] text-muted-ink">
                           <th className="px-5 py-3.5">Name</th>
                           <th className="px-5 py-3.5">Email</th>
                           <th className="px-5 py-3.5">WhatsApp</th>
@@ -1472,7 +1472,7 @@ function AdminDashboard() {
                           <td className="px-5 py-3.5 text-sm">
                             <a
                               href={`mailto:${lead.email}`}
-                              className="text-lapis no-underline hover:underline"
+                              className="text-royal no-underline hover:underline"
                             >
                               {lead.email}
                             </a>
@@ -1492,7 +1492,7 @@ function AdminDashboard() {
                             )}
                           </td>
                           <td className="px-5 py-3.5">
-                              <span className="inline-block rounded bg-lapis/10 px-2.5 py-0.5 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                              <span className="inline-block rounded bg-royal/10 px-2.5 py-0.5 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-royal">
                                 {lead.tourTitle || lead.tourId?.title || '—'}
                               </span>
                           </td>

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
-const LAPIS = '#1a5c9e';
-const GOLD = '#d4af37';
-const NAVY = '#050b16';
-const BEIGE = '#f7f2e8';
+const ROYAL = '#00204C';
+const GOLD = '#D8A60F';
+const NAVY = '#232526';
+const BEIGE = '#F7EDE2';
 
 function generateStops(count) {
   if (count === 0) return [];
@@ -65,7 +65,7 @@ function TourMap({ itinerary = [] }) {
           <path
             d={pathD}
             fill="none"
-            stroke={LAPIS}
+            stroke={ROYAL}
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -96,8 +96,8 @@ function TourMap({ itinerary = [] }) {
                 cx={stop.x}
                 cy={stop.y}
                 r={isHovered ? 14 : 12}
-                fill={isHovered ? LAPIS : '#ffffff'}
-                stroke={LAPIS}
+                fill={isHovered ? ROYAL : '#FCF2E4'}
+                stroke={ROYAL}
                 strokeWidth="2"
               />
               <text
@@ -107,7 +107,7 @@ function TourMap({ itinerary = [] }) {
                 dominantBaseline="central"
                 fontSize="9"
                 fontWeight="700"
-                fill={isHovered ? '#ffffff' : LAPIS}
+                fill={isHovered ? '#ffffff' : ROYAL}
                 className="pointer-events-none select-none"
               >
                 {idx + 1}
@@ -183,7 +183,7 @@ function TourMap({ itinerary = [] }) {
 
       <div className="flex items-center justify-between border-t border-sand px-4 py-2.5 text-xs text-muted-ink">
         <span className="flex items-center gap-2">
-          <span className="inline-block size-2.5 rounded-full border-2 border-lapis bg-white" />
+          <span className="inline-block size-2.5 rounded-full border-2 border-royal bg-ivory" />
           Route stop — click or hover to preview
         </span>
         <span className="tabular-nums">

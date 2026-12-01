@@ -54,7 +54,7 @@ export function LightboxDialog({ items = [], activeIndex, onClose, onChangeIndex
                   type="button"
                   aria-label="Previous image"
                   onClick={() => onChangeIndex((activeIndex - 1 + items.length) % items.length)}
-                  className="fixed top-1/2 left-[calc(1rem+env(safe-area-inset-left))] z-50 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-navy/90 text-white transition-colors duration-150 hover:border-lapis hover:bg-lapis focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                  className="fixed top-1/2 left-[calc(1rem+env(safe-area-inset-left))] z-50 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-navy/90 text-white transition-colors duration-150 hover:border-royal hover:bg-royal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
                 >
                   <ChevronLeft className="size-6" aria-hidden="true" />
                 </button>
@@ -62,7 +62,7 @@ export function LightboxDialog({ items = [], activeIndex, onClose, onChangeIndex
                   type="button"
                   aria-label="Next image"
                   onClick={() => onChangeIndex((activeIndex + 1) % items.length)}
-                  className="fixed top-1/2 right-[calc(1rem+env(safe-area-inset-right))] z-50 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-navy/90 text-white transition-colors duration-150 hover:border-lapis hover:bg-lapis focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                  className="fixed top-1/2 right-[calc(1rem+env(safe-area-inset-right))] z-50 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-navy/90 text-white transition-colors duration-150 hover:border-royal hover:bg-royal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
                 >
                   <ChevronRight className="size-6" aria-hidden="true" />
                 </button>

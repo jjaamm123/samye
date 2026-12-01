@@ -21,12 +21,19 @@ import StickyTabNav from './StickyTabNav';
 import Navbar from './Navbar';
 import { DetailsPageSkeleton } from './ui/Skeleton';
 import { LightboxDialog } from './ui/LightboxDialog';
+import { PillArrowButton, SendPillButton } from './ui/SendPillButton';
+import { CompassIcon, EnquireEnvelopeIcon } from './ui/CtaIcons';
 import { cn } from '../lib/cn';
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December', 'Flexible',
 ];
+
+const FIELD_CLASS =
+  'w-full rounded-lg border border-gold/30 bg-navy px-3.5 py-2.5 text-sm text-gold placeholder:text-gold/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold';
+
+const SELECT_CLASS = `${FIELD_CLASS} [color-scheme:dark] [&>option]:bg-navy [&>option]:text-gold`;
 
 const SECTION_TABS = [
   { id: 'section-overview', label: 'Overview' },
@@ -78,6 +85,7 @@ export default function ExperienceDetailsView({
     budgetRange: 'Standard',
   });
   const [inquiryStatus, setInquiryStatus] = useState(null);
+  const [inquirySubmitting, setInquirySubmitting] = useState(false);
 
   const item = Array.isArray(rawData) ? rawData[0] : rawData;
 
@@ -152,7 +160,9 @@ export default function ExperienceDetailsView({
 
   const handleInquirySubmit = (e) => {
     e.preventDefault();
-    if (!item?._id) return;
+    if (!item?._id || inquirySubmitting) return;
+    setInquirySubmitting(true);
+    setInquiryStatus(null);
     axios
       .post(`${import.meta.env.VITE_API_URL}/api/inquiries`, {
         ...inquiryData,
@@ -163,7 +173,8 @@ export default function ExperienceDetailsView({
         setInquiryData((f) => ({ ...f, name: '', email: '', message: '' }));
         setTimeout(() => setInquiryStatus(null), 6000);
       })
-      .catch(() => setInquiryStatus('error'));
+      .catch(() => setInquiryStatus('error'))
+      .finally(() => setInquirySubmitting(false));
   };
 
   if (loading) {
@@ -179,7 +190,7 @@ export default function ExperienceDetailsView({
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-cream px-6 text-center">
         <Navbar />
-        <Mountain className="mb-4 size-12 text-lapis" strokeWidth={1.5} aria-hidden="true" />
+        <Mountain className="mb-4 size-12 text-royal" strokeWidth={1.5} aria-hidden="true" />
           <h1 className="font-serif text-3xl font-normal tracking-tight text-navy text-balance">
             {error ? errorTitle : notFoundTitle}
           </h1>
@@ -188,8 +199,9 @@ export default function ExperienceDetailsView({
           </p>
           <Link
             to={backTo}
-            className="mt-6 rounded-lg bg-lapis px-6 py-3 text-sm font-semibold text-white no-underline transition-colors duration-150 hover:bg-lapis-hover"
+            className="cta-brand mt-6 inline-flex items-center gap-2 rounded-md px-6 py-3 text-sm font-semibold no-underline"
           >
+            <CompassIcon className="size-5 shrink-0" />
             {backLabel}
           </Link>
       </div>
@@ -384,26 +396,26 @@ export default function ExperienceDetailsView({
                                           <Accordion.Item
                                             key={day._id || idx}
                                             value={idx}
-                                            className="overflow-hidden rounded-xl border border-sand bg-white shadow-xs"
+                                            className="card-hover-fx overflow-hidden rounded-xl border border-gold/25 bg-onyx text-gold hover:border-gold"
                                           >
                                             <Accordion.Header className="m-0">
-                                              <Accordion.Trigger className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors duration-150 hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis cursor-pointer">
+                                              <Accordion.Trigger className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors duration-150 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer">
                                                 <div className="flex items-center gap-4 min-w-0">
-                                                    <span className="shrink-0 rounded-md bg-lapis/10 px-2.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis tabular-nums">
+                                                    <span className="shrink-0 rounded-md border border-gold/30 bg-royal px-2.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold tabular-nums">
                                                       {itemType === 'adventure' ? 'Phase' : 'Day'}{' '}
                                                       {day.day || idx + 1}
                                                     </span>
-                                                      <span className="font-serif text-lg font-normal text-navy truncate">
+                                                      <span className="font-serif text-lg font-normal text-gold truncate">
                                                         {day.title}
                                                       </span>
                                                     </div>
                                                     <ChevronDown
-                                                      className="size-5 shrink-0 text-muted-ink transition-transform duration-150 group-data-[panel-open]:rotate-180 group-data-[panel-open]:text-lapis"
+                                                      className="size-5 shrink-0 text-gold transition-transform duration-150 group-data-[panel-open]:rotate-180"
                                                       aria-hidden="true"
                                                     />
                                                   </Accordion.Trigger>
                                                 </Accordion.Header>
-                                                <Accordion.Panel className="border-t border-sand/70 bg-ivory/60 px-5 py-4 text-sm leading-relaxed text-slate-ink">
+                                                <Accordion.Panel className="border-t border-gold/20 bg-navy/60 px-5 py-4 text-sm leading-relaxed text-gold">
                                                   <p className="whitespace-pre-wrap text-pretty">
                                                     {day.description ||
                                                       (itemType === 'adventure'
@@ -424,7 +436,7 @@ export default function ExperienceDetailsView({
                                               <h2 className="mb-4 border-b border-sand pb-3 font-serif text-2xl font-normal text-navy md:text-3xl text-balance">
                                                 Route Map
                                               </h2>
-                                              <div className="h-72 w-full overflow-hidden rounded-xl border border-sand bg-white shadow-xs sm:h-80 lg:h-96">
+                                              <div className="card-hover-fx h-72 w-full overflow-hidden rounded-xl border border-gold/25 bg-onyx hover:border-gold sm:h-80 lg:h-96">
                                                 <iframe
                                                   title={`${item.title} route map`}
                                                   className="size-full border-0"
@@ -444,17 +456,17 @@ export default function ExperienceDetailsView({
                                             <h2 className="mb-4 border-b border-sand pb-3 font-serif text-2xl font-normal text-navy md:text-3xl text-balance">
                                               Good to Know
                                             </h2>
-                                            <div className="grid grid-cols-1 gap-8 rounded-xl border border-sand bg-white p-6 shadow-xs sm:grid-cols-2">
+                                            <div className="card-hover-fx grid grid-cols-1 gap-8 rounded-xl border border-gold/25 bg-onyx p-6 text-gold hover:border-gold sm:grid-cols-2">
                                               {item.included?.length > 0 && (
                                                 <div>
-                                                    <h3 className="mb-4 font-serif text-lg font-normal text-navy">
+                                                    <h3 className="mb-4 font-serif text-lg font-normal text-gold">
                                                       Included
                                                     </h3>
                                                     <ul className="m-0 list-none space-y-2.5 p-0">
                                                       {item.included.map((inc, i) =>
                                                         inc ? (
-                                                          <li key={`${inc}-${i}`} className="flex items-start gap-2.5 text-sm text-slate-ink">
-                                                            <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                                                          <li key={`${inc}-${i}`} className="flex items-start gap-2.5 text-sm text-gold">
+                                                            <Check className="mt-0.5 size-4 shrink-0 text-emerald-400" aria-hidden="true" />
                                                             <span className="text-pretty">{inc}</span>
                                                           </li>
                                                         ) : null
@@ -464,14 +476,14 @@ export default function ExperienceDetailsView({
                                               )}
                                               {item.excluded?.length > 0 && (
                                                 <div>
-                                                    <h3 className="mb-4 font-serif text-lg font-normal text-navy">
+                                                    <h3 className="mb-4 font-serif text-lg font-normal text-gold">
                                                       Not Included
                                                     </h3>
                                                     <ul className="m-0 list-none space-y-2.5 p-0">
                                                       {item.excluded.map((exc, i) =>
                                                         exc ? (
-                                                          <li key={`${exc}-${i}`} className="flex items-start gap-2.5 text-sm text-slate-ink">
-                                                            <X className="mt-0.5 size-4 shrink-0 text-crimson" aria-hidden="true" />
+                                                          <li key={`${exc}-${i}`} className="flex items-start gap-2.5 text-sm text-gold">
+                                                            <X className="mt-0.5 size-4 shrink-0 text-red-400" aria-hidden="true" />
                                                             <span className="text-pretty">{exc}</span>
                                                           </li>
                                                         ) : null
@@ -486,36 +498,37 @@ export default function ExperienceDetailsView({
 
                                     {/* Sticky Sidebar */}
                                     <aside className="order-first space-y-5 lg:sticky lg:top-24 lg:order-last lg:col-span-4">
-                                      <div className="rounded-xl border border-sand bg-white p-6 shadow-sm">
-                                          <span className="mb-2 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                                      <div className="card-hover-fx rounded-xl border border-gold/25 bg-onyx p-6 text-gold hover:border-gold">
+                                          <span className="mb-2 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                                             At a Glance
                                           </span>
-                                          <h3 className="font-serif text-2xl font-normal text-navy text-balance">
+                                          <h3 className="font-serif text-2xl font-normal text-gold text-balance">
                                             {item.title}
                                           </h3>
 
-                                          <div className="mt-4 mb-6 border-y border-sand py-4">
+                                          <div className="mt-4 mb-6 border-y border-gold/20 py-4 text-gold">
                                             {renderSidebarPrice(item, isPOR)}
                                           </div>
 
                                           <div className="flex gap-3">
-                                            <button
-                                              type="button"
+                                            <PillArrowButton
                                               onClick={scrollToEnquire}
-                                              className="flex-1 rounded-lg bg-lapis py-3 text-center text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-lapis-hover cursor-pointer"
-                                            >
-                                              Enquire Now
-                                            </button>
+                                              label="Enquire Now"
+                                              icon={EnquireEnvelopeIcon}
+                                              size="md"
+                                              fullWidth
+                                              className="flex-1"
+                                            />
                                             <button
                                               type="button"
                                               onClick={toggleWishlist}
                                               aria-label={isWishlisted ? 'Remove from Wishlist' : 'Save to Wishlist'}
                                               aria-pressed={isWishlisted}
                                               className={cn(
-                                                'inline-flex size-12 shrink-0 items-center justify-center rounded-lg border bg-white transition-colors duration-150 cursor-pointer',
+                                                'inline-flex size-12 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 cursor-pointer',
                                                 isWishlisted
-                                                  ? 'border-crimson text-crimson bg-red-50/40'
-                                                  : 'border-sand text-lapis hover:border-lapis hover:bg-ivory'
+                                                  ? 'border-crimson bg-crimson/20 text-red-400'
+                                                  : 'border-gold/35 bg-navy text-gold hover:border-gold hover:bg-royal'
                                               )}
                                             >
                                               <Heart
@@ -527,15 +540,15 @@ export default function ExperienceDetailsView({
                                       </div>
 
                                       {styleTags.length > 0 && (
-                                        <div className="rounded-xl border border-sand bg-white p-6 shadow-sm">
-                                            <h4 className="mb-4 border-b border-sand pb-3 font-serif text-lg font-normal text-navy">
+                                        <div className="card-hover-fx rounded-xl border border-gold/25 bg-onyx p-6 text-gold hover:border-gold">
+                                            <h4 className="mb-4 border-b border-gold/20 pb-3 font-serif text-lg font-normal text-gold">
                                               Experience Style
                                             </h4>
                                             <div className="flex flex-wrap gap-2">
                                               {styleTags.map((tag, i) => (
                                                 <span
                                                   key={`${tag}-${i}`}
-                                                  className="rounded-md border border-sand bg-ivory px-3 py-1 text-xs font-semibold text-navy"
+                                                  className="rounded-md border border-gold/30 bg-navy px-3 py-1 text-xs font-semibold text-gold"
                                                 >
                                                   {tag}
                                                 </span>
@@ -553,7 +566,7 @@ export default function ExperienceDetailsView({
                                     className="mx-auto max-w-7xl scroll-mt-32 border-t border-sand px-4 py-14 md:px-8"
                                   >
                                     <div className="mb-8 text-center">
-                                        <span className="font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                                        <span className="font-sans text-xs font-semibold uppercase tracking-[0.15em] text-royal">
                                           Visual Story
                                         </span>
                                           <h2 className="mt-1.5 font-serif text-3xl font-normal text-navy text-balance">
@@ -572,15 +585,15 @@ export default function ExperienceDetailsView({
                                                 type="button"
                                                 aria-label={`Open gallery image ${i + 1}`}
                                                 onClick={() => setLightboxIndex(i)}
-                                                className="group relative flex-none w-[85%] snap-center overflow-hidden rounded-xl border border-sand bg-white shadow-xs sm:w-[55%] md:w-[42%] lg:w-[32%] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                                                className="group card-hover-fx relative flex-none w-[85%] snap-center overflow-hidden rounded-xl border border-gold/25 bg-onyx hover:border-gold sm:w-[55%] md:w-[42%] lg:w-[32%] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                                               >
                                                 <img
                                                   src={img}
                                                   alt={`${item.title} gallery ${i + 1}`}
                                                   loading="lazy"
-                                                  className="h-64 w-full object-cover sm:h-72"
+                                                  className="h-64 w-full object-cover transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-72"
                                                 />
-                                                <span className="absolute right-3 bottom-3 rounded-md bg-navy/85 px-3 py-1 text-xs font-semibold text-white opacity-90 transition-opacity duration-150 group-hover:opacity-100">
+                                                <span className="cta-brand absolute right-3 bottom-3 rounded-md px-3 py-1 text-xs font-semibold opacity-95 transition-opacity duration-150 group-hover:opacity-100">
                                                   View
                                                 </span>
                                               </button>
@@ -593,7 +606,7 @@ export default function ExperienceDetailsView({
                                                 type="button"
                                                 aria-label="Scroll gallery left"
                                                 onClick={() => scrollGallery('left')}
-                                                className="hidden md:inline-flex absolute top-1/2 left-3 z-10 size-10 -translate-y-1/2 items-center justify-center rounded-full border border-sand bg-white text-navy shadow-md transition-colors duration-150 hover:border-lapis hover:bg-lapis hover:text-white cursor-pointer"
+                                                className="hidden md:inline-flex absolute top-1/2 left-3 z-10 size-10 -translate-y-1/2 items-center justify-center rounded-full border border-gold/35 bg-onyx text-gold shadow-md transition-colors duration-150 hover:border-gold hover:bg-royal hover:text-gold cursor-pointer"
                                               >
                                                 <ChevronLeft className="size-5" aria-hidden="true" />
                                               </button>
@@ -601,7 +614,7 @@ export default function ExperienceDetailsView({
                                                 type="button"
                                                 aria-label="Scroll gallery right"
                                                 onClick={() => scrollGallery('right')}
-                                                className="hidden md:inline-flex absolute top-1/2 right-3 z-10 size-10 -translate-y-1/2 items-center justify-center rounded-full border border-sand bg-white text-navy shadow-md transition-colors duration-150 hover:border-lapis hover:bg-lapis hover:text-white cursor-pointer"
+                                                className="hidden md:inline-flex absolute top-1/2 right-3 z-10 size-10 -translate-y-1/2 items-center justify-center rounded-full border border-gold/35 bg-onyx text-gold shadow-md transition-colors duration-150 hover:border-gold hover:bg-royal hover:text-gold cursor-pointer"
                                               >
                                                 <ChevronRight className="size-5" aria-hidden="true" />
                                               </button>
@@ -617,7 +630,7 @@ export default function ExperienceDetailsView({
                                         className="mx-auto max-w-3xl scroll-mt-32 px-4 py-12 md:py-16"
                                       >
                                         <div className="mb-8 text-center">
-                                            <span className="font-sans text-xs font-semibold uppercase tracking-[0.15em] text-lapis">
+                                            <span className="font-sans text-xs font-semibold uppercase tracking-[0.15em] text-royal">
                                               Start Planning
                                             </span>
                                               <h2 className="mt-1.5 font-serif text-3xl font-normal text-navy text-balance">
@@ -628,11 +641,11 @@ export default function ExperienceDetailsView({
                                               </p>
                                             </div>
 
-                                            <div className="rounded-xl border border-sand bg-white p-6 shadow-sm sm:p-8">
+                                            <div className="card-hover-fx rounded-xl border border-gold/25 bg-onyx p-6 text-gold hover:border-gold sm:p-8">
                                               <form onSubmit={handleInquirySubmit} className="space-y-5">
                                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                                   <div>
-                                                      <label htmlFor="inq-name" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                                                      <label htmlFor="inq-name" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                                                         Your Name
                                                       </label>
                                                       <input
@@ -641,11 +654,11 @@ export default function ExperienceDetailsView({
                                                         value={inquiryData.name}
                                                         onChange={handleInquiryChange}
                                                         required
-                                                        className="w-full rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                                                        className={FIELD_CLASS}
                                                       />
                                                   </div>
                                                   <div>
-                                                      <label htmlFor="inq-email" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                                                      <label htmlFor="inq-email" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                                                         Your Email
                                                       </label>
                                                       <input
@@ -655,14 +668,14 @@ export default function ExperienceDetailsView({
                                                         value={inquiryData.email}
                                                         onChange={handleInquiryChange}
                                                         required
-                                                        className="w-full rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                                                        className={FIELD_CLASS}
                                                       />
                                                   </div>
                                                 </div>
 
                                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                                                   <div>
-                                                      <label htmlFor="inq-month" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                                                      <label htmlFor="inq-month" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                                                         Travel Month
                                                       </label>
                                                       <select
@@ -670,7 +683,7 @@ export default function ExperienceDetailsView({
                                                         name="travelMonth"
                                                         value={inquiryData.travelMonth}
                                                         onChange={handleInquiryChange}
-                                                        className="w-full rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                                                        className={SELECT_CLASS}
                                                       >
                                                         {MONTHS.map((m) => (
                                                           <option key={m}>{m}</option>
@@ -678,7 +691,7 @@ export default function ExperienceDetailsView({
                                                       </select>
                                                   </div>
                                                   <div>
-                                                      <label htmlFor="inq-group" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                                                      <label htmlFor="inq-group" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                                                         Group Size
                                                       </label>
                                                       <select
@@ -686,7 +699,7 @@ export default function ExperienceDetailsView({
                                                         name="groupSize"
                                                         value={inquiryData.groupSize}
                                                         onChange={handleInquiryChange}
-                                                        className="w-full rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                                                        className={SELECT_CLASS}
                                                       >
                                                         <option value="1">Solo (1)</option>
                                                         <option value="2">Couple (2)</option>
@@ -695,7 +708,7 @@ export default function ExperienceDetailsView({
                                                       </select>
                                                   </div>
                                                   <div>
-                                                      <label htmlFor="inq-budget" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                                                      <label htmlFor="inq-budget" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                                                         Budget Range
                                                       </label>
                                                       <select
@@ -703,7 +716,7 @@ export default function ExperienceDetailsView({
                                                         name="budgetRange"
                                                         value={inquiryData.budgetRange}
                                                         onChange={handleInquiryChange}
-                                                        className="w-full rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                                                        className={SELECT_CLASS}
                                                       >
                                                         <option>Standard</option>
                                                         <option>Premium</option>
@@ -713,7 +726,7 @@ export default function ExperienceDetailsView({
                                                 </div>
 
                                                 <div>
-                                                    <label htmlFor="inq-message" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-slate-ink">
+                                                    <label htmlFor="inq-message" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-[0.15em] text-gold">
                                                       Message
                                                     </label>
                                                     <textarea
@@ -723,29 +736,29 @@ export default function ExperienceDetailsView({
                                                       onChange={handleInquiryChange}
                                                       placeholder={`Hi Samye Travels, I'm interested in ${item.title}. I'd love to know more about dates, group sizes, and customisations...`}
                                                       rows={4}
-                                                      className="w-full resize-y rounded-lg border border-sand bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-muted-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lapis"
+                                                      className={`${FIELD_CLASS} resize-y`}
                                                     />
                                                 </div>
 
                                                 {inquiryStatus === 'success' && (
-                                                  <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-800">
-                                                    <Check className="size-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                                                  <div className="flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-950/50 p-3.5 text-sm font-medium text-gold">
+                                                    <Check className="size-4 shrink-0 text-emerald-400" aria-hidden="true" />
                                                     Enquiry sent! We will get back to you within 24 hours.
                                                   </div>
                                                 )}
                                                 {inquiryStatus === 'error' && (
-                                                  <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-800">
-                                                    <X className="size-4 shrink-0 text-crimson" aria-hidden="true" />
+                                                  <div className="flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-950/50 p-3.5 text-sm font-medium text-gold">
+                                                    <X className="size-4 shrink-0 text-red-400" aria-hidden="true" />
                                                     Something went wrong. Please try again or visit our Contact page.
                                                   </div>
                                                 )}
 
-                                                <button
-                                                  type="submit"
-                                                  className="w-full rounded-lg bg-lapis py-3.5 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-lapis-hover cursor-pointer"
-                                                >
-                                                  Send Enquiry →
-                                                </button>
+                                                <SendPillButton
+                                                  label="Send Enquiry"
+                                                  loadingLabel="Sending..."
+                                                  loading={inquirySubmitting}
+                                                  fullWidth
+                                                />
                                               </form>
                                             </div>
                                           </section>
